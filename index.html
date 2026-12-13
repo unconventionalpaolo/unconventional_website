@@ -1,250 +1,158 @@
 <!DOCTYPE html>
-<html lang="it">
-
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>UNCONVENTIONAL MINDS - Robotics Venture Studio</title>
-    <meta name="description" content="Tech With Soul">
-	
-	<meta property="og:type" content="website">
-	<meta property="og:url" content="https://www.unconventionalminds.it/">
-	<meta property="og:title" content="UNCONVENTIONAL MINDS - Robotics Venture Studio">
-	<meta property="og:description" content="We build robotics ventures. From zero to Exit.">
-	<meta property="og:image" content="/assets/img/social-preview.jpg">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Fonts -->
-    <link
-        href="https://fonts.googleapis.com/css2?family=Nata+Sans:wght@100..900&family=Space+Grotesk:wght@300;400;500;600&family=Syncopate:wght@400;700&family=VT323&family=Roboto+Mono:wght@400;500&display=swap"
-        rel="stylesheet">
-
-    <!-- Chillax Font -->
-    <link rel="stylesheet" href="assets/fonts/WEB/css/chillax.css">
-
-    <!-- External CSS -->
-    <link rel="stylesheet" href="css/styles.css?v=2">
-	
-	<link rel="icon" type="image/png" href=“favicon/favicon-96x96.png" sizes="96x96" />
-	<link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
-	<link rel="shortcut icon" href="favicon/favicon.ico" />
-	<link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
-	<meta name="apple-mobile-web-app-title" content="Unconventional minds" />
-	<link rel="manifest" href="favicon/site.webmanifest" />
-	<meta name="google-site-verification" content="rvJR6HUuArqkP-b4rsBh5YmfI6KRfRfQW89EBMr1Lfo" />
-	
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unconventional Minds — The right robot for the right job</title>
+<meta name="description" content="We design, build and deliver purpose-built robots. Scroll to see how one is born.">
+<!-- titoli: Funnel Display in grassetto. Testi: Inter. Per ora dai server di Google; per il sito pubblico vanno ospitati in proprio -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/diorama.css?v=83">
+<script type="importmap">
+{ "imports": { "three": "./js/vendor/three.module.js" } }
+</script>
+  <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="96x96">
+  <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
+  <link rel="shortcut icon" href="favicon/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
+  <link rel="manifest" href="favicon/site.webmanifest">
 </head>
-
 <body>
 
-    <!-- INTRO -->
-    <div id="intro-layer">
-        <div id="boot-console"></div>
+<!-- l'apertura: il cielo con il titolo e, sotto, il banco di nuvole di carta. Scorrendo si scende fino al diorama -->
+<div class="intro" id="intro">
+  <div class="intro-sky"></div>
+  <div class="intro-clouds" id="intro-clouds" aria-hidden="true"></div>
+  <p class="intro-title" id="intro-title" role="heading" aria-level="1" data-t-en="build:We build;draw:custom;scale:scalable;joint:robots;click!:on demand." data-t-it="build:Costruiamo;joint:robot;draw:su misura;plain:e;scale:scalabili,;click!:on demand."></p>
+  <p class="intro-cue wait" id="intro-cue"><span id="cue-text">Loading the workshop</span><span class="cue-line" aria-hidden="true"></span></p>
+</div>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<!-- il robot in primo piano, nitido, sopra la scena sfocata -->
+<canvas id="focus" aria-hidden="true"></canvas>
+
+<!-- barra di navigazione: un rettangolo stondato di vetro satinato, centrato e di larghezza fissa. Logo a sinistra, sezioni del sito al centro, scenario e lingua a destra -->
+<nav class="navbar glass" aria-label="Main">
+  <a class="wordmark" id="wordmark" href="#top" aria-label="Unconventional Minds, back to the start"><img class="wm-full" src="assets/img/logo_white.png" alt="Unconventional Minds" height="32"><img class="wm-short" src="assets/img/logo_symbol_white.png" alt="Unconventional Minds" height="30"></a>
+  <ol class="sections" id="sections"></ol>
+  <div class="nav-right">
+  <!-- lo scenario: cambia il cliente, l'ambiente e il robot -->
+  <button type="button" class="dropdown" id="market-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="market-menu" aria-label="Scenario"><span id="market-label"></span></button>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button><span aria-hidden="true">/</span><button type="button" data-lang="it" aria-pressed="false">IT</button>
+  </div>
+  </div>
+</nav>
+
+<!-- le voci del menu dello scenario: fuori dalla barra, così il vetro satinato sfoca la scena che ha dietro -->
+<ul class="menu glass" id="market-menu" role="listbox" aria-label="Scenario" hidden></ul>
+
+<!-- le dodici battute, sul bordo destro -->
+<ol class="dots glass" id="dots" aria-label="Progress"></ol>
+
+<!-- la narrazione, negli angoli -->
+<header class="corner tl" aria-live="polite">
+  <p class="kicker" id="kicker"></p>
+  <h1 id="title"></h1>
+</header>
+
+<section class="corner bl" aria-live="polite">
+  <p id="body"></p>
+</section>
+
+<aside class="corner br">
+  <p id="note"></p>
+  <a id="cta" class="cta" href="mailto:info@unconventionalminds.it" hidden></a>
+</aside>
+
+<!-- etichette che seguono gli oggetti 3D; quelle dei robot sono pulsanti -->
+<div id="tags"></div>
+
+<!-- la scheda del robot scelto -->
+<aside id="panel" class="panel glass" aria-live="polite" hidden>
+  <button id="panel-close" class="panel-close" type="button" aria-label="Close">×</button>
+  <p class="kicker" id="panel-name"></p>
+  <h2 id="panel-tag"></h2>
+  <div id="panel-story"></div>
+  <div id="panel-gallery" class="gallery"></div>
+  <a id="panel-cta" class="cta" href="mailto:info@unconventionalminds.it" hidden></a>
+</aside>
+
+<p class="stamp">BLOCKOUT v0.12 · hand-built props</p>
+
+<!-- lo spazio di scorrimento dell'apertura, poi la pista della storia: danno l'altezza alla pagina -->
+<div class="intro-space" id="intro-space"></div>
+<main id="track" class="track">
+  <noscript><p class="noscript">This page needs JavaScript and WebGL to show the 3D story.</p></noscript>
+</main>
+
+<!-- sotto il diorama si passa sotto il foglio: il foglio del diorama è strappato, e sotto c'è la tavola tecnica dell'azienda.
+     La storia è una linea quotata con i robot in fila, il team è la distinta dei componenti, i contatti sono il cartiglio -->
+<section class="page sheet" id="about" aria-labelledby="about-h">
+  <div class="sheet-bg" id="sheet-bg" aria-hidden="true"></div>
+  <svg class="tear" id="tear" aria-hidden="true"><path id="tear-rim"></path></svg>
+  <div class="frame">
+    <div class="zones zt" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+    <div class="zones zl" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span></div>
+    <img class="tool t-pencil" src="assets/img/tavola/pencil.webp" alt="" aria-hidden="true">
+
+    <div class="page-in rv">
+      <p class="page-kicker"><b>01</b><span data-en="About us · section A–A" data-it="Chi siamo · sezione A–A">About us · section A–A</span></p>
+      <h2 id="about-h" data-en="Underneath every robot, there is us." data-it="Sotto ogni robot ci siamo noi.">Underneath every robot, there is us.</h2>
+      <div class="page-cols">
+        <p data-en="[Draft] Unconventional Minds designs and builds custom robots for companies. We start from the job, not from the robot: what has to be moved, checked or handled, how much it costs today, what would make it worth automating." data-it="[Bozza] Unconventional Minds progetta e costruisce robot su misura per le imprese. Partiamo dal lavoro, non dal robot: che cosa va spostato, controllato o manipolato, quanto costa oggi, che cosa lo renderebbe conveniente da automatizzare.">[Draft] Unconventional Minds designs and builds custom robots for companies. We start from the job, not from the robot: what has to be moved, checked or handled, how much it costs today, what would make it worth automating.</p>
+        <p data-en="[Draft] Underneath every robot there is the same platform, FR4ME: modular hardware, one operating system, and the design tools that turn a brief into a machine. The story of the company goes on the line below: where it started, each robot, where it is going." data-it="[Bozza] Sotto ogni robot c'è la stessa piattaforma, FR4ME: hardware modulare, un solo sistema operativo e gli strumenti di progettazione che trasformano un brief in una macchina. La storia dell'azienda sta sulla linea qui sotto: da dove è partita, ogni robot, dove sta andando.">[Draft] Underneath every robot there is the same platform, FR4ME: modular hardware, one operating system, and the design tools that turn a brief into a machine. The story of the company goes on the line below: where it started, each robot, where it is going.</p>
+      </div>
+      <!-- la storia: una linea quotata, con i robot in fila come in una tavola d'ingombro -->
+      <ol class="quota">
+        <li class="mile"><figure><img src="assets/img/tavola/robot_scr4p.webp" alt="" loading="lazy" style="--h:.42"></figure><span class="dim"><b class="lab">20··</b></span><h3>SCR4P</h3><p data-en="[Draft] The test robot: where the platform was tried first." data-it="[Bozza] Il robot di prova: dove la piattaforma è stata provata per prima.">[Draft] The test robot: where the platform was tried first.</p></li>
+        <li class="mile"><figure><img src="assets/img/tavola/robot_d1n0.webp" alt="" loading="lazy" style="--h:.86"></figure><span class="dim"><b class="lab">20··</b></span><h3>D1N0</h3><p data-en="[Draft] The companion for care homes." data-it="[Bozza] Il compagno per le case di cura.">[Draft] The companion for care homes.</p></li>
+        <li class="mile"><figure><img src="assets/img/tavola/robot_n3m0.webp" alt="" loading="lazy" style="--h:.52"></figure><span class="dim"><b class="lab">20··</b></span><h3>N3M0</h3><p data-en="[Draft] Hands and eyes underwater." data-it="[Bozza] Mani e occhi sott'acqua.">[Draft] Hands and eyes underwater.</p></li>
+        <li class="mile"><figure><img src="assets/img/tavola/robot_s3m1.webp" alt="" loading="lazy" style="--h:1"></figure><span class="dim"><b class="lab">20··</b></span><h3>S3M1</h3><p data-en="[Draft] Two arms on a mobile base, open to research." data-it="[Bozza] Due braccia su base mobile, aperto alla ricerca.">[Draft] Two arms on a mobile base, open to research.</p></li>
+        <li class="mile next"><figure><span class="q" aria-hidden="true">?</span></figure><span class="dim"><b class="lab">→</b></span><h3><span data-en="Yours" data-it="Il tuo">Yours</span></h3><p data-en="[Draft] The next one on the line." data-it="[Bozza] Il prossimo sulla linea.">[Draft] The next one on the line.</p></li>
+      </ol>
+      <img class="tool t-square" src="assets/img/tavola/square.webp" alt="" aria-hidden="true">
     </div>
 
-    <!-- SITE -->
-    <div id="modern-layer">
-        <div class="cursor"></div>
-
-        <header class="nav-bar">
-            <div class="brand-logo" onclick="location.reload()">
-                <div class="logo-icon"></div>
-                <div class="logo-text">
-                    <span class="logo-unconventional">Unconventional</span>
-                    <span class="logo-minds">Minds</span>
-                </div>
-            </div>
-
-            <div class="nav-group-right">
-                <ul class="nav-links">
-                    <li class="nav-item" id="n0" onclick="goTo(0)">HOME</li>
-                    <li class="nav-item" id="n1" onclick="goTo(1)">SOLUTIONS</li>
-                    <li class="nav-item" id="n2" onclick="goTo(2)">METHOD</li>
-                    <li class="nav-item" id="n3" onclick="goTo(3)">MARKET</li>
-                </ul>
-                <button class="talk-btn interactive" onclick="goTo(4)">LET'S TALK</button>
-            </div>
-        </header>
-
-        <!-- Progress wrapper con linea e stella -->
-        <div class="progress-wrapper">
-            <div class="progress-line"></div>
-            <div class="progress-star" id="star">✶</div>
-        </div>
-
-        <div class="scroll-container" id="track">
-
-            <!-- 01 HOME -->
-            <section class="section s-home" id="sec-0">
-                <div class="hero-content hero-grid">
-                    <div class="hero-main">
-                        <h1 class="hero-title">TECH<br><span>WITH</span><br>SOUL</h1>
-                        <div class="hero-desc">
-                            <h2>ROBOTICS VENTURE STUDIO</h2>
-                            <div class="hero-tags">
-                                <span class="h-tag">[MARKET_DRIVEN]</span>
-                                <span class="h-tag">[ART_INSPIRED]</span>
-                                <span class="h-tag">[TECH_BUILT]</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="hero-aside">
-                        We build robotics ventures, transforming future market insights into tangible machines, blending hard data with functional aesthetics to engineer solutions that are truly market-pull.<br><br>Not just robots, but helpful allies designed to be used, trusted, and loved.<br><br><strong>From zero to exit.</strong>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 02 OS (Reordered) -->
-            <section class="section s-os" id="sec-1">
-                <div class="intro-blk">
-                    <h2 class="tit-2">THREE WAYS TO BUILD</h2>
-                    <div class="sub-2">We drive innovation through three distinct engines.</div>
-                </div>
-
-                <div class="stage">
-                    <div class="os-wrap">
-                        <!-- 1. VENTURE (Sinistra/Prima) -->
-                        <div class="os-card interactive">
-                            <div class="os-card-border"></div>
-                            <div class="os-img-wrap">
-                                <img src="assets/img/startup-creation.jpg"
-                                class="os-img" alt="">
-                            </div>
-
-                            <h3>STARTUP<br>CREATION</h3>
-                            <p>Combining deep foresight with raw market data, we launch scalable, market-pull, human-centric robotic ventures from scratch.</p>
-                            <div class="os-mono">[UNCONVENTIONAL ENGINE]</div>
-                        </div>
-
-                        <!-- 2. CORPORATE (Centro) -->
-                        <div class="os-card interactive">
-                            <div class="os-card-border"></div>
-                            <div class="os-img-wrap">
-                                <img src="assets/img/saas.jpg"
-                                class="os-img" alt="">
-                            </div>
-                            <h3>STARTUP<br>AS A SERVICE</h3>
-                            <p>We are your fast track.<br> We act as your external special ops team, turning complex ideas into market-ready robotic assets in months, not years.<br> 
-                                </p>
-                            <div class="os-mono">[SaaS ENGINE]</div>
-                        </div>
-
-                        <!-- 3. SOLUTIONS (Destra/Ultima) -->
-                        <div class="os-card interactive">
-                            <div class="os-card-border"></div>
-                            <div class="os-img-wrap">
-                                <img src="assets/img/services.jpg"
-                                class="os-img" alt="">
-                            </div>
-                            <h3>HARD TECH<br>SOLUTIONS</h3>
-                            <p>Need Help? <br> Unconventional is here for you, with all services needed to build an
-                                incredible robot.</p>
-                            <div class="os-mono">[SERVICE ENGINE]</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 03 PROTOCOL -->
-            <section class="section s-proto" id="sec-2">
-                <div class="intro-blk">
-                    <h2 class="tit-2">BETTER, FASTER, STRONGER.</h2>
-                    <div class="sub-2" style="color: var(--text);">Building robots is difficult, but 150 years of combined experience make the impossible scalable.<br> From first sketch to final deployment, every project runs through our 4D model.</div>
-                </div>
-
-                <div class="stage">
-                    <div class="time-rail">
-                        <div class="time-fill" id="tFill">
-                            <div class="robo-head">
-                                <div class="eye"></div>
-                                <div class="eye"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="proto-grid">
-                        <div class="p-card interactive" id="ps-1">
-                            <div><span class="p-num">STEP 01 // 4 WKS</span>
-                                <h4 class="p-title">DISCOVER</h4>
-                            </div>
-                            <p class="p-desc">We identify urgent, unsatisfied human needs. By combining trend analysis with raw market data, we pinpoint the exact gaps where robotics can generate value today.</p>
-                        </div>
-                        <div class="p-card interactive" id="ps-2">
-                            <div><span class="p-num">STEP 02 // 2 MO</span>
-                                <h4 class="p-title">DESIGN</h4>
-                            </div>
-                            <p class="p-desc">We define the robot's identity. We blend functional aesthetics with our proprietary interaction layer to ensure the machine is not just useful, but trusted and valuable.</p>
-                        </div>
-                        <div class="p-card interactive" id="ps-3">
-                            <div><span class="p-num">STEP 03 // 12 MO</span>
-                                <h4 class="p-title">DEVELOP</h4>
-                            </div>
-                            <p class="p-desc">From CAD to physical reality in months. We leverage our fractional execution engine to build a modular, scalable pre-series hardware ready for the field.</p>
-                        </div>
-                        <div class="p-card interactive" id="ps-4">
-                            <div><span class="p-num">STEP 04 // +12 MO</span>
-                                <h4 class="p-title">DEPLOY</h4>
-                            </div>
-                            <p class="p-desc">We launch the new-co tested in real-world pilots.<br>We deliver metric-driven validation to secure fast strategic acquisitions or scaling.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 04 INVESTORS -->
-            <section class="section s-inv" id="sec-3">
-                <div class="inv-container">
-                    <div class="inv-tit">HARDWARE PROBLEMS<br>REQUIRE HARDWARE SOLUTIONS</div>
-                    <p
-                        style="color: white; margin-bottom: 40px; font-size: 1.5rem; font-family: 'Roboto Mono', monospace; text-transform: uppercase; font-weight: 500;">
-                        We are building an ecosystem of market-pull robotics ventures designed to solve urgent human needs.<br> With markets niches identified and proprietary IP in development, Unconventional Minds converts complex hard-tech challenges into scalable, investable assets.
-                    <div class="inv-stats">
-                        <div><span>ROBOTICS MARKET 200B$ by 2030</span></div>
-                        <div><span>CAGR 15%</span></div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 05 CONTACT -->
-            <section class="section s-cont" id="sec-4">
-                <div class="stage">
-                    <div class="intro-blk">
-                        <h2 class="tit-2">JOIN<br><span class="highlight">THE</span><br>STUDIO</h2>
-                        <div class="sub-2">Spark the robotics [r]evolution.</div>
-                    </div>
-
-                    <div class="contact-stack">
-                        <a href="mailto:paolo@unconventionalminds.it" class="c-btn interactive">
-                            <div class="c-txt">
-                                <div class="c-sub">[INNOVATE WITH US]</div>
-                                <div class="c-tit">CORPORATE</div>
-                            </div>
-                        </a>
-                        <a href="mailto:paolo@unconventionalminds.it" class="c-btn interactive">
-                            <div class="c-txt">
-                                <div class="c-sub">[KICKSTART YOUR IDEA]</div>
-                                <div class="c-tit">FOUNDER</div>
-                            </div>
-                        </a>
-                        <a href="mailto:paolo@unconventionalminds.it" class="c-btn interactive">
-                            <div class="c-txt">
-                                <div class="c-sub">[DISCOVER OUR PIPELINE]</div>
-                                <div class="c-tit">INVESTOR</div>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-                <div class="footer">UM_OS25 // UNCONVENTIONAL MINDS S.R.L. / GENOVA / ITALY</div>
-            </section>
-
-        </div>
+    <div class="page-in rv">
+      <p class="page-kicker"><b>02</b><span data-en="The team · parts list" data-it="Il team · distinta dei componenti">The team · parts list</span></p>
+      <h2 data-en="The parts that make the machine." data-it="I pezzi che fanno la macchina.">The parts that make the machine.</h2>
+      <img class="tool t-compass" src="assets/img/tavola/compass.webp" alt="" aria-hidden="true">
+      <ul class="bom">
+        <li><span class="pos">1</span><figure><img src="assets/img/tavola/team_paolo.webp" alt="" loading="lazy"></figure><h3>Paolo</h3><p class="role" data-en="[Role]" data-it="[Ruolo]">[Role]</p><p data-en="[Draft] Two lines: what they did before, what they do here." data-it="[Bozza] Due righe: che cosa faceva prima, che cosa fa qui.">[Draft] Two lines: what they did before, what they do here.</p></li>
+        <li><span class="pos">2</span><figure><img src="assets/img/tavola/team_marco.webp" alt="" loading="lazy"></figure><h3>Marco</h3><p class="role" data-en="[Role]" data-it="[Ruolo]">[Role]</p><p data-en="[Draft] Two lines: what they did before, what they do here." data-it="[Bozza] Due righe: che cosa faceva prima, che cosa fa qui.">[Draft] Two lines: what they did before, what they do here.</p></li>
+        <li><span class="pos">3</span><figure><img src="assets/img/tavola/team_francesco.webp" alt="" loading="lazy"></figure><h3>Francesco</h3><p class="role" data-en="[Role]" data-it="[Ruolo]">[Role]</p><p data-en="[Draft] Two lines: what they did before, what they do here." data-it="[Bozza] Due righe: che cosa faceva prima, che cosa fa qui.">[Draft] Two lines: what they did before, what they do here.</p></li>
+        <li><span class="pos">4</span><figure><img src="assets/img/tavola/team_romina.webp" alt="" loading="lazy"></figure><h3>Romina</h3><p class="role" data-en="[Role]" data-it="[Ruolo]">[Role]</p><p data-en="[Draft] Two lines: what they did before, what they do here." data-it="[Bozza] Due righe: che cosa faceva prima, che cosa fa qui.">[Draft] Two lines: what they did before, what they do here.</p></li>
+        <li><span class="pos">5</span><figure><img src="assets/img/tavola/team_giovanni.webp" alt="" loading="lazy"></figure><h3>Giovanni</h3><p class="role" data-en="[Role]" data-it="[Ruolo]">[Role]</p><p data-en="[Draft] Two lines: what they did before, what they do here." data-it="[Bozza] Due righe: che cosa faceva prima, che cosa fa qui.">[Draft] Two lines: what they did before, what they do here.</p></li>
+        <li><span class="pos">6</span><figure><img src="assets/img/tavola/team_samuele.webp" alt="" loading="lazy"></figure><h3>Samuele</h3><p class="role" data-en="[Role]" data-it="[Ruolo]">[Role]</p><p data-en="[Draft] Two lines: what they did before, what they do here." data-it="[Bozza] Due righe: che cosa faceva prima, che cosa fa qui.">[Draft] Two lines: what they did before, what they do here.</p></li>
+      </ul>
     </div>
 
-    <!-- External JS -->
-    <script src="js/loader.js"></script>
-    <script src="js/config.js"></script>
-    <script src="js/animations.js"></script>
+    <div class="page-in rv" id="contact">
+      <p class="page-kicker"><b>03</b><span data-en="Contacts · title block" data-it="Contatti · cartiglio">Contacts · title block</span></p>
+      <h2 data-en="Tell us about your job." data-it="Raccontaci il tuo lavoro.">Tell us about your job.</h2>
+      <!-- il cartiglio della tavola: le caselle da compilare sono il modulo -->
+      <form class="cartiglio" id="contact-form" novalidate>
+        <label class="c-name"><span data-en="Drawn by · your name" data-it="Disegnato da · il tuo nome">Drawn by · your name</span><input name="name" type="text" autocomplete="name" required></label>
+        <label class="c-company"><span data-en="Company" data-it="Azienda">Company</span><input name="company" type="text" autocomplete="organization"></label>
+        <label class="c-email"><span data-en="Work email" data-it="Email di lavoro">Work email</span><input name="email" type="email" autocomplete="email" required></label>
+        <div class="c-date"><span data-en="Date" data-it="Data">Date</span><b id="c-date"></b></div>
+        <label class="c-msg"><span data-en="Notes · the job you would give a robot" data-it="Note · il lavoro che daresti a un robot">Notes · the job you would give a robot</span><textarea name="message" rows="5" required></textarea></label>
+        <label class="c-who"><span data-en="I am" data-it="Sono">I am</span><select name="who"><option value="company" data-en="a company with a job for a robot" data-it="un'impresa con un lavoro per un robot">a company with a job for a robot</option><option value="investor" data-en="an investor" data-it="un investitore">an investor</option><option value="other" data-en="something else" data-it="altro">something else</option></select></label>
+        <div class="c-scale"><span data-en="Scale" data-it="Scala">Scale</span><b>1 : 1</b></div>
+        <div class="c-title"><span data-en="Title" data-it="Titolo">Title</span><b data-en="Your robot" data-it="Il tuo robot">Your robot</b></div>
+        <div class="c-sheet"><span data-en="Sheet" data-it="Foglio">Sheet</span><b>1 / 1</b></div>
+        <div class="c-send"><button type="submit" class="send" data-en="Send" data-it="Invia">Send</button><p class="form-note" id="form-note" role="status"></p></div>
+      </form>
+    </div>
+  </div>
+  <footer class="page-foot"><span>© 2026 Unconventional Minds</span><span data-en="Privacy and company details go here" data-it="Qui privacy e dati societari">Privacy and company details go here</span></footer>
+</section>
+
+<script src="js/intro.js?v=83"></script>
+<script type="module" src="js/diorama.js?v=83"></script>
 </body>
-
 </html>
