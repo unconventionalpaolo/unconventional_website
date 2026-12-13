@@ -28,12 +28,3 @@ desktop.ini
 .env
 .env.local
 .env*.local
-
-# Modelli 3D di terzi in attesa di verifica della licenza (vedi CREDITI.md)
-assets/models/arredi/plant_tall.glb
-assets/models/arredi/plant_snake.glb
-assets/models/arredi/plant_small.glb
-assets/models/arredi/crane.glb
-assets/models/arredi/pallet.glb
-assets/models/braccio_cobot.glb
-assets/models/base_agv.glb
