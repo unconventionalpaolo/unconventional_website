@@ -29,6 +29,13 @@ jobs:
           cp -r assets deploy/
 
 
+      # Staging is a preview: keep it out of search engines
+      - name: Mark staging as noindex
+        if: github.ref == 'refs/heads/staging'
+        run: |
+          sed -i 's#<head>#<head>\n<meta name="robots" content="noindex, nofollow">#' deploy/index.html
+          grep -c 'name="robots" content="noindex, nofollow"' deploy/index.html
+
       # Deploy to production (main branch)
       - name: Deploy to Production
         if: github.ref == 'refs/heads/main'
@@ -56,8 +63,8 @@ jobs:
       - name: Display deployment info
         run: |
           if [ "${{ github.ref }}" == "refs/heads/main" ]; then
-            echo "✅ Deployed to PRODUCTION: https://ciabhatta.github.io/unconventionalminds/"
+            echo "✅ Deployed to PRODUCTION: https://www.unconventionalminds.it/"
           else
-            echo "✅ Deployed to STAGING: https://ciabhatta.github.io/unconventionalminds/staging/"
+            echo "✅ Deployed to STAGING: https://www.unconventionalminds.it/staging/"
           fi
 

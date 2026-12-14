@@ -33,11 +33,11 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
 ## Scheda del browser e anteprime dei link
 
 - Titolo della scheda `meta.title`
-  - EN: Unconventional Minds — The right robot for the right job
-  - IT: Unconventional Minds — Il robot giusto per il lavoro giusto
+  - EN: Unconventional Minds — Scalable custom robotics
+  - IT: Unconventional Minds — Robotica custom scalabile
 - Descrizione (motori di ricerca, anteprime) `meta.description`
-  - EN: We design, build and deliver purpose-built robots. Scroll to see how one is born.
-  - IT: Progettiamo, costruiamo e consegniamo robot su misura. Scorri per vedere come ne nasce uno.
+  - EN: We design, build and deliver purpose-built robots. Scroll to see how.
+  - IT: Progettiamo, costruiamo e installiamo robot su misura. Scorri per capire come.
 
 ## Apertura (sopra le nuvole)
 
@@ -46,7 +46,7 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - IT: [build] Costruiamo [joint] robot [draw] su misura [plain] e [scale] scalabili, [click!] on demand.
 - Scritta in basso mentre carica `intro.loading`
   - EN: Loading the workshop
-  - IT: Carico il laboratorio
+  - IT: Aspetta che il laboratorio sia pronto
 - Scritta in basso quando è pronto `intro.scroll`
   - EN: Scroll
   - IT: Scorri
@@ -111,8 +111,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: The right robot for the right job.
   - IT: Il robot giusto per il lavoro giusto.
 - Testo `beat.0.body`
-  - EN: We design, build and deliver purpose-built robots, for any industry. Pick your scenario in the bar above, then scroll to see how one is born.
-  - IT: Progettiamo, costruiamo e consegniamo robot su misura, per qualsiasi settore. Scegli il tuo scenario nella barra in alto, poi scorri per vedere come ne nasce uno.
+  - EN: We design, build and deliver purpose-built robots, for any industry. Pick your scenario in the bar above, then scroll to see how we build it.
+  - IT: Progettiamo, costruiamo e consegniamo robot su misura, per qualsiasi settore. Scegli il tuo scenario nella barra in alto, poi scorri per vedere come lo costruiamo.
 
 ## Diorama · battuta 01 · Ascolto
 
@@ -123,8 +123,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: It starts with your problem.
   - IT: Si parte dal tuo problema.
 - Testo `beat.1.body`
-  - EN: You tell us what slows your work down: where, how often, what doesn't work today. Together we define the problem, and how a robot could solve it.
-  - IT: Ci racconti cosa rallenta il tuo lavoro: dove, quante volte, cosa non funziona oggi. Insieme definiamo il problema, e come un robot potrebbe risolverlo.
+  - EN: You tell us what slows your scaling up: where, how often, how much you spend to cope with it. Together we define the problem, and how a robot could solve it.
+  - IT: Ci racconti cosa vi impedisce di scalare: dove, quante volte, quanto spendi per risolverlo. Insieme definiamo il problema, e come un robot potrebbe risolverlo.
 
 ### Popup: fumetto "!"
 
@@ -132,8 +132,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: WHAT WE ASK YOU · 1
   - IT: COSA TI CHIEDIAMO · 1
 - Titolo `info.problem.title`
-  - EN: The job that slows you down
-  - IT: Il lavoro che ti rallenta
+  - EN: Your pain points
+  - IT: Quello che ti rallenta
 - Paragrafo 1, titoletto `info.problem.s.1.h`
   - EN: The data
   - IT: I dati
@@ -145,7 +145,7 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - IT: Perché ci servono
 - Paragrafo 2, testo `info.problem.s.2.t`
   - EN: A robot built around a real task works. One built around a generic idea does not.
-  - IT: Un robot costruito intorno a un compito vero funziona. Uno costruito intorno a un'idea generica no.
+  - IT: Un robot costruito intorno a un compito reale funziona. Uno costruito intorno a un'idea generica no.
 
 ### Popup: fumetto "?"
 
@@ -153,8 +153,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: WHAT WE ASK YOU · 2
   - IT: COSA TI CHIEDIAMO · 2
 - Titolo `info.context.title`
-  - EN: Everything around the job
-  - IT: Tutto ciò che sta intorno al lavoro
+  - EN: Everything around the task
+  - IT: Tutto ciò che sta intorno al task
 - Paragrafo 1, titoletto `info.context.s.1.h`
   - EN: The data
   - IT: I dati
@@ -165,8 +165,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: Why we need it
   - IT: Perché ci servono
 - Paragrafo 2, testo `info.context.s.2.t`
-  - EN: They decide the body: mobile, manipulator or both; how big, how strong, how careful.
-  - IT: Decidono il corpo: mobile, manipolatore o tutti e due; quanto grande, quanto forte, quanto delicato.
+  - EN: They decide the shape of the robot: mobile or static, manipulative or just data collector; how big, how strong, how careful.
+  - IT: Decidono il corpo: mobile o statico, manipolatore o solo aggregatore di dati; quanto grande, quanto forte, quanto delicato.
 
 ### Popup: fumetto "€"
 
@@ -174,8 +174,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: WHAT WE ASK YOU · 3
   - IT: COSA TI CHIEDIAMO · 3
 - Titolo `info.cost.title`
-  - EN: What the problem costs you today
-  - IT: Quanto ti costa oggi il problema
+  - EN: How much the problem costs you today
+  - IT: Quanto ti costa oggi risolvere questo problema
 - Paragrafo 1, titoletto `info.cost.s.1.h`
   - EN: The data
   - IT: I dati
@@ -190,10 +190,10 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - IT: Con il numero vero dimensioniamo la soluzione: un robot dal costo adeguato al problema, e un ritorno sull'investimento che ha senso.
 - Paragrafo 3, titoletto `info.cost.s.3.h`
   - EN: What you get back
-  - IT: Cosa ti torna
+  - IT: Cosa ottieni
 - Paragrafo 3, testo `info.cost.s.3.t`
-  - EN: A proposal that states what it costs and what it gives back.
-  - IT: Una proposta che dice quanto costa e quanto rende.
+  - EN: A proposal that states what it costs and the exact ROI.
+  - IT: Una proposta che dice quanto costa e quando si rientra dell'investimento.
 
 ## Diorama · battuta 02 · Brief
 
@@ -203,8 +203,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: From a conversation to a brief.
   - IT: Da una conversazione a un brief.
 - Testo `beat.2.body`
-  - EN: The job, the environment, the payload. That is all the design needs to start.
-  - IT: Il lavoro, l'ambiente, il carico. Al progetto basta questo per partire.
+  - EN: The job, the environment, the task. That is all the design needs to start.
+  - IT: Il lavoro, l'ambiente, il task. Al progetto basta questo per partire.
 
 ## Diorama · battuta 03 · Progetto
 
@@ -212,22 +212,22 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: 03 · DESIGN
   - IT: 03 · PROGETTO
 - Titolo `beat.3.title`
-  - EN: Generative AI designs the robot.
-  - IT: L'AI generativa progetta il robot.
+  - EN: The correct shape, in no time.
+  - IT: La forma corretta, in poco tempo.
 - Testo `beat.3.body`
-  - EN: From a digital twin of your problem, our models study the task and generate the robot's topology: a skeleton of joints and links.
-  - IT: Dal digital twin del tuo problema, i nostri modelli studiano il compito e generano la topologia del robot: uno scheletro di giunti e link.
+  - EN: From a digital twin of your problem, our models study the task and generate the robot's topology, shortening the time from months to minutes.
+  - IT: Dal digital twin del tuo problema, i nostri modelli studiano il compito e generano la topologia del robot, accorciando i tempi di sviluppo in minuti anziché mesi.
 
 ## Diorama · battuta 04 · Hardware
 
 - Etichetta sopra il titolo `beat.4.kicker`
   - EN: 04 · HARDWARE
 - Titolo `beat.4.title`
-  - EN: Every joint picks its muscle.
-  - IT: Ogni giunto sceglie il suo muscolo.
+  - EN: Ready to use modular actuation.
+  - IT: Attuazione modulare pronta all'uso.
 - Testo `beat.4.body`
-  - EN: Each joint of the skeleton gets an actuator from our hardware ecosystem: modular, already tested, ready to order. Nothing is invented from scratch.
-  - IT: A ogni giunto dello scheletro viene assegnato un attuatore del nostro ecosistema hardware: modulare, già collaudato, pronto da ordinare. Niente si inventa da zero.
+  - EN: The AI model assigns the proper actuator from our modular ecosystem to every joint. 
+  - IT: Il modello AI assegna un attuatore del nostro ecosistema a ogni giunto.
 
 ### Etichetta cliccabile sullo scaffale
 
@@ -239,26 +239,26 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
 - Etichetta sopra il titolo `info.hw.kicker`
   - EN: FR4ME HW
 - Titolo `info.hw.title`
-  - EN: One hardware family, many bodies
-  - IT: Una sola famiglia hardware, tanti corpi
+  - EN: Body agnostic modular hardware
+  - IT: Hardware modulare body agnostic
 - Paragrafo 1, titoletto `info.hw.s.1.h`
   - EN: Actuators
   - IT: Attuatori
 - Paragrafo 1, testo `info.hw.s.1.t`
-  - EN: A family of actuators in several sizes, from small joints to wheel drives. Every joint of a robot picks its own from the shelf.
-  - IT: Una famiglia di attuatori in più taglie, dai giunti piccoli alle ruote motrici. Ogni giunto del robot prende il suo dallo scaffale.
+  - EN: A family of actuators in several sizes, from small joints to wheel drives, ready to be deployed. 
+  - IT: Una famiglia di attuatori in più taglie, dai giunti piccoli alle ruote motrici, pronti per essere integrati.
 - Paragrafo 2, titoletto `info.hw.s.2.h`
   - EN: Electronics
   - IT: Elettronica
 - Paragrafo 2, testo `info.hw.s.2.t`
-  - EN: Control and power electronics are modules too: the same boards drive different robots.
-  - IT: Anche l'elettronica di controllo e di potenza è a moduli: le stesse schede muovono robot diversi.
+  - EN: Control and power electronics are modular as well, carefully designed to be EU compliant.
+  - IT: Anche l'elettronica di controllo e di potenza è modulare, opportunamente progettata per essere a norma.
 - Paragrafo 3, titoletto `info.hw.s.3.h`
-  - EN: One interface
-  - IT: Una sola interfaccia
+  - EN: Perception sensors
+  - IT: Sensori di percezione
 - Paragrafo 3, testo `info.hw.s.3.t`
-  - EN: Every module talks to FR4ME OS through the same hardware layer, so the software does not change when the body does.
-  - IT: Ogni modulo parla con FR4ME OS attraverso lo stesso strato hardware: il software non cambia quando cambia il corpo.
+  - EN: LiDAR, cameras, IMU, sonar, microphones: the perception sensors are common to all our robots. The hardware layer (HAL) runs the driver of each one, so the software above does not change when the sensor or the shape of the robot does.
+  - IT: LiDAR, telecamere, IMU, sonar, microfoni: i sensori di percezione sono comuni a tutti i nostri robot. Lo strato hardware (HAL) gestisce il driver di ognuno, così il software sopra non cambia quando cambia il sensore o la forma del robot.
 - Paragrafo 4, titoletto `info.hw.s.4.h`
   - EN: Why it matters
   - IT: Perché conta
@@ -269,11 +269,11 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: actuators
   - IT: attuatori
 - Riquadro immagine 2 (segnaposto) `info.hw.gallery.2`
-  - EN: boards
-  - IT: schede
+  - EN: motor driver
+  - IT: driver motore
 - Riquadro immagine 3 (segnaposto) `info.hw.gallery.3`
-  - EN: architecture
-  - IT: architettura
+  - EN: sensors
+  - IT: sensori
 
 ## Diorama · battuta 05 · Il robot giusto
 
@@ -320,8 +320,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: Then we give it a soul.
   - IT: Poi gli diamo un'anima.
 - Testo `beat.8.body`
-  - EN: We install FR4ME, our operating system: everything that turns a robot into a product. And our own human-robot interaction system, which gives it a character people can read.
-  - IT: Installiamo FR4ME, il nostro sistema operativo: tutto ciò che fa di un robot un prodotto. E il nostro sistema di interazione uomo-robot, che gli dà un carattere che le persone sanno leggere.
+  - EN: We install FR4ME OS, our operating system: everything that turns a robot into a product. And our own human-robot interaction system, which gives it a character people can read.
+  - IT: Installiamo FR4ME OS, il nostro sistema operativo: tutto ciò che fa di un robot un prodotto. E il nostro sistema di interazione uomo-robot, che gli dà un carattere che le persone sanno leggere.
 
 ### Etichetta cliccabile accanto al robot
 
@@ -333,8 +333,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
 - Etichetta sopra il titolo `info.os.kicker`
   - EN: FR4ME OS
 - Titolo `info.os.title`
-  - EN: One operating system for every robot
-  - IT: Un solo sistema operativo per ogni robot
+  - EN: General purpose operating system for robots
+  - IT: Sistema operativo general purpose per robot
 - Paragrafo 1, titoletto `info.os.s.1.h`
   - EN: What it is
   - IT: Che cos'è
@@ -348,11 +348,11 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: Our own human-robot interaction: voice, light, sound and motion give the robot a character people read at a glance.
   - IT: La nostra interazione uomo-robot: voce, luce, suono e movimento danno al robot un carattere che si capisce al primo sguardo.
 - Paragrafo 3, titoletto `info.os.s.3.h`
-  - EN: Always current
+  - EN: Always up to date
   - IT: Sempre aggiornato
 - Paragrafo 3, testo `info.os.s.3.t`
-  - EN: Every robot stays connected to our cloud: over-the-air updates, data and fleet management from one place.
-  - IT: Ogni robot resta connesso al nostro cloud: aggiornamenti a distanza, dati e gestione della flotta da un posto solo.
+  - EN: Every robot stays connected to our cloud through a single secure gateway: over-the-air updates, diagnostics and fleet management from one place. A new feature is developed once and released to the whole fleet.
+  - IT: Ogni robot resta connesso al nostro cloud attraverso una sola porta sicura: aggiornamenti a distanza, diagnostica e gestione della flotta da un posto solo. Una funzione nuova si sviluppa una volta e si rilascia a tutta la flotta.
 - Paragrafo 4, titoletto `info.os.s.4.h`
   - EN: Why it matters
   - IT: Perché conta
@@ -408,8 +408,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: 11 · YOURS NEXT
   - IT: 11 · IL PROSSIMO È IL TUO
 - Titolo `beat.11.title`
-  - EN: D1N0, N3M0, S3M1. The next one is yours.
-  - IT: D1N0, N3M0, S3M1. Il prossimo è il tuo.
+  - EN: The next one is yours.
+  - IT: Il prossimo è il tuo.
 - Testo `beat.11.body`
   - EN: Three robots in the making. Click one to read its story. The fourth pedestal is waiting for your job.
   - IT: Tre robot in lavorazione. Clicca su uno per leggere la sua storia. Il quarto piedistallo aspetta il tuo lavoro.
@@ -434,7 +434,7 @@ I primi tre piedistalli portano il nome del robot (qui sotto, nelle schede).
   - IT: Un compagno per l'assistenza agli anziani
 - Paragrafo 1, titoletto `robot.d1n0.story.1.h`
   - EN: The job
-  - IT: Il lavoro
+  - IT: Il task
 - Paragrafo 1, testo `robot.d1n0.story.1.t`
   - EN: In care homes, staff time is the scarcest resource. Someone has to keep residents company, remind, check in, and call a person when needed.
   - IT: Nelle RSA il tempo del personale è la risorsa più scarsa. Qualcuno deve fare compagnia, ricordare, controllare, e chiamare una persona quando serve.
@@ -443,7 +443,7 @@ I primi tre piedistalli portano il nome del robot (qui sotto, nelle schede).
   - IT: Il robot
 - Paragrafo 2, testo `robot.d1n0.story.2.t`
   - EN: A mobile companion with a character you can read: it speaks with sound, light and motion, so people understand it at a glance.
-  - IT: Un compagno mobile con un carattere che si legge: parla con suoni, luce e movimento, e le persone lo capiscono al primo sguardo.
+  - IT: Un robot da compagnia mobile con un carattere riconoscibile: parla con suoni, luce e movimento, e le persone lo capiscono al primo sguardo.
 - Paragrafo 3, titoletto `robot.d1n0.story.3.h`
   - EN: Where it stands
   - IT: A che punto è
@@ -468,8 +468,8 @@ I primi tre piedistalli portano il nome del robot (qui sotto, nelle schede).
   - EN: The robot
   - IT: Il robot
 - Paragrafo 2, testo `robot.n3m0.story.2.t`
-  - EN: A snake-like arm with thrusters, a gripper and a lidar. It reaches where people should not go.
-  - IT: Un braccio snodato con propulsori, una pinza e un lidar. Arriva dove le persone non dovrebbero andare.
+  - EN: A snake-like arm with thrusters, a gripper and a sonar. It reaches where people should not go.
+  - IT: Un braccio snodato con propulsori, una pinza e un sonar. Arriva dove le persone non dovrebbero andare.
 - Paragrafo 3, titoletto `robot.n3m0.story.3.h`
   - EN: Where it stands
   - IT: A che punto è
@@ -633,8 +633,8 @@ I primi tre piedistalli portano il nome del robot (qui sotto, nelle schede).
 - Ruolo `team.2.role`
   - EN: Tech advisor
 - Descrizione `team.2.bio`
-  - EN: Corporate R&D Digital Manager at Gewiss, where he built and runs a 70-person R&D office. Previously CTO and IoT director, and co-founder of early-stage technology companies.
-  - IT: Corporate R&D Digital Manager in Gewiss, dove ha costruito e guida un ufficio R&D di 70 persone. Prima CTO e direttore IoT, e co-fondatore di aziende tecnologiche early stage.
+  - EN: Corporate R&D Digital Manager at Gewiss. Previously CTO and IoT director, and co-founder of early-stage technology companies.
+  - IT: Corporate R&D Digital Manager in Gewiss. Prima CTO e direttore IoT, e co-fondatore di aziende tecnologiche early stage.
 
 ### Francesco Boano
 
@@ -643,18 +643,18 @@ I primi tre piedistalli portano il nome del robot (qui sotto, nelle schede).
 - Ruolo `team.3.role`
   - EN: Business advisor
 - Descrizione `team.3.bio`
-  - EN: CTO of Next Different, a group he helped scale from 3 to about 400 people. Repeat technical founder and co-founder of Talent Garden Genova.
-  - IT: CTO di Next Different, gruppo che ha contribuito a far crescere da 3 a circa 400 persone. Founder tecnico seriale e co-fondatore di Talent Garden Genova.
+  - EN: Fractional CTO, he helped scale his previous company from 3 to about 400 people. Repeat technical founder and co-founder of Talent Garden Genova.
+  - IT: Fractional CTO, ha contribuito a far crescere da 3 a circa 400 persone la sua azienda precedente. Founder tecnico seriale e co-fondatore di Talent Garden Genova.
 
 ### Francesco Lato
 
 - Nome `team.4.name`
   - EN: Francesco Lato
 - Ruolo `team.4.role`
-  - EN: Venture builder
+  - EN: Talent Investor
 - Descrizione `team.4.bio`
-  - EN: Talent investor and venture builder with eleven exits, active across AI, robotics, digital assets and climate tech.
-  - IT: Talent investor e venture builder con undici exit, attivo tra AI, robotica, asset digitali e climate tech.
+  - EN: Talent investor and venture builder with eleven exits, active across AI, robotics, and digital assets.
+  - IT: Talent investor e venture builder con undici exit, attivo tra AI, robotica e asset digitali.
 
 ### Romina Contreras
 
@@ -673,8 +673,8 @@ I primi tre piedistalli portano il nome del robot (qui sotto, nelle schede).
 - Ruolo `team.6.role`
   - EN: Industrial Designer
 - Descrizione `team.6.bio`
-  - EN: He works where industrial design meets robotics: form, surfaces, CAD and prototypes, from the first concept to a working mock-up.
-  - IT: Lavora dove il design industriale incontra la robotica: forma, superfici, CAD e prototipi, dal primo concept al modello funzionante.
+  - EN: He works where industrial design meets robotics: form, surfaces, CAD and prototypes, with the unique Italian touch.
+  - IT: Lavora dove il design industriale incontra la robotica: forma, superfici, CAD e prototipi, con il tocco unico italiano.
 
 ### Samuele Pignone
 
@@ -683,9 +683,8 @@ I primi tre piedistalli portano il nome del robot (qui sotto, nelle schede).
 - Ruolo `team.7.role`
   - EN: Senior AI Engineer
 - Descrizione `team.7.bio`
-  - EN: MSc in Artificial Intelligence. He builds the on-device conversational AI of our robots: speech recognition, turn detection and local language models.
-  - IT: Laurea magistrale in Intelligenza Artificiale. Costruisce la AI conversazionale a bordo dei nostri robot: riconoscimento vocale, gestione dei turni e modelli linguistici locali.
-
+  - EN: MSc in Artificial Intelligence. He is the mind behind our AI models. He designed the HRI model and all the models necessary to automate the robot design process.
+  - IT: Laurea magistrale in Intelligenza Artificiale. È la mente dietro i nostri modelli AI. Ha progettato il modello conversazionale e i modelli che automatizzano la progettazione di robot.
 ## Contatti
 
 - Etichetta accanto a 03 `contact.kicker`
@@ -695,9 +694,9 @@ I primi tre piedistalli portano il nome del robot (qui sotto, nelle schede).
   - EN: [build] Tell us [plain] about [click!] your job.
   - IT: [build] Raccontaci [click!] il tuo lavoro.
 - Testo sotto il titolo `contact.lead`
-  - EN: [Draft] Tell us what has to be moved, checked or handled, and how you do it today. We answer with the robot we would build for it.
-  - IT: [Bozza] Raccontaci che cosa va spostato, controllato o manipolato, e come lo fate oggi. Rispondiamo con il robot che costruiremmo.
-- Indirizzo email dei pulsanti arancioni (da confermare) `contact.email`
+  - EN: Tell us what has to be moved, checked or handled, and how you do it today. We answer with the robot we would build for it.
+  - IT: Raccontaci che cosa va spostato, controllato o manipolato, e come lo fate oggi. Rispondiamo con il robot che costruiremmo.
+- Indirizzo email: pulsanti arancioni, modulo e nota privacy `contact.email`
   - EN: info@unconventionalminds.it
 
 ### Modulo
@@ -732,17 +731,72 @@ I primi tre piedistalli portano il nome del robot (qui sotto, nelle schede).
 - Messaggio se manca un campo `form.missing`
   - EN: Name, email or message is missing.
   - IT: Mancano nome, email o messaggio.
-- Messaggio dopo "Invia" (il modulo non è ancora collegato) `form.preview`
-  - EN: Preview: the form is not connected yet, nothing was sent.
-  - IT: Prova: il modulo non è ancora collegato, non è stato inviato nulla.
+- Messaggio mentre il modulo invia `form.sending`
+  - EN: Sending…
+  - IT: Invio in corso…
+- Messaggio quando il modulo è stato inviato `form.sent`
+  - EN: Sent. We will get back to you soon.
+  - IT: Inviato. Ti rispondiamo presto.
+- Messaggio se l'invio diretto non riesce: il modulo apre il programma di posta del visitatore con l'email già scritta `form.opening`
+  - EN: We could not send it from here. Your email app is opening with the message ready: just press send.
+  - IT: Non siamo riusciti a inviarlo da qui. Si sta aprendo il tuo programma di posta con il messaggio pronto: ti basta premere invia.
+- Oggetto dell'email preparata dal modulo (dopo viene aggiunto il nome dell'azienda) `form.subject`
+  - EN: A job for a robot
+  - IT: Un lavoro per un robot
 
 ### Piè di pagina
 
-- A sinistra `foot.copyright`
-  - EN: © 2026 Unconventional Minds
-- A destra `foot.legal`
-  - EN: Privacy and company details go here
-  - IT: Qui privacy e dati societari
+- Prima riga, a sinistra `foot.copyright`
+  - EN: © 2026 Unconventional Minds S.r.l. All rights reserved.
+  - IT: © 2026 Unconventional Minds S.r.l. Tutti i diritti riservati.
+- Prima riga, a destra: apre la nota privacy `foot.privacy`
+  - EN: Privacy
+- Dati societari (dalla visura di aprile 2026: aggiorna se cambiano sede o capitale) `foot.company`
+  - EN: Unconventional Minds S.r.l. · Registered office: Piazza Brignole 2/3, 16122 Genova, Italy · VAT no., tax code and Genoa Companies Register no. 02999270990 · REA GE-525815 · Share capital € 20,000.00 fully paid up
+  - IT: Unconventional Minds S.r.l. · Sede legale: Piazza Brignole 2/3, 16122 Genova · P.IVA, C.F. e n. iscrizione al Registro Imprese di Genova 02999270990 · REA GE-525815 · Capitale sociale € 20.000,00 i.v.
+- Marchio registrato `foot.trademark`
+  - EN: Unconventional® and the Unconventional logo are registered trademarks of Unconventional Minds S.r.l.
+  - IT: Unconventional® e il logo Unconventional sono marchi registrati di Unconventional Minds S.r.l.
+
+### Nota privacy (popup che si apre da "Privacy" nel piè di pagina)
+
+Bozza da far rileggere a un legale. `{email}` viene sostituito con l'indirizzo scritto in `contact.email`.
+
+- Scritta piccola `info.privacy.kicker`
+  - EN: Privacy
+- Titolo `info.privacy.title`
+  - EN: Privacy notice
+  - IT: Informativa privacy
+- Paragrafo 1, titolo `info.privacy.s.1.h`
+  - EN: Who is responsible
+  - IT: Chi tratta i dati
+- Paragrafo 1, testo `info.privacy.s.1.t`
+  - EN: The data controller is Unconventional Minds S.r.l., Piazza Brignole 2/3, 16122 Genova, Italy. For anything about your data, write to {email}.
+  - IT: Il titolare del trattamento è Unconventional Minds S.r.l., Piazza Brignole 2/3, 16122 Genova. Per qualsiasi richiesta sui tuoi dati scrivi a {email}.
+- Paragrafo 2, titolo `info.privacy.s.2.h`
+  - EN: What this site collects
+  - IT: Cosa raccoglie questo sito
+- Paragrafo 2, testo `info.privacy.s.2.t`
+  - EN: Nothing on its own: no analytics, no advertising, no profiling cookies. The language and the scenario you pick are not stored.
+  - IT: Da solo, niente: nessuna statistica, nessuna pubblicità, nessun cookie di profilazione. La lingua e lo scenario che scegli non vengono salvati.
+- Paragrafo 3, titolo `info.privacy.s.3.h`
+  - EN: When you write to us
+  - IT: Quando ci scrivi
+- Paragrafo 3, testo `info.privacy.s.3.t`
+  - EN: If you contact us by email or through the contact form, we use your name, company, email address and message only to reply and to follow up on your request (art. 6(1)(b) and (f) GDPR). We keep them for as long as that takes, and we never sell them or pass them on for marketing.
+  - IT: Se ci contatti via email o con il modulo, usiamo nome, azienda, indirizzo email e messaggio solo per risponderti e dare seguito alla tua richiesta (art. 6, par. 1, lett. b e f del GDPR). Li conserviamo per il tempo necessario a farlo, e non li vendiamo né li cediamo a terzi per marketing.
+- Paragrafo 4, titolo `info.privacy.s.4.h`
+  - EN: Technical services
+  - IT: Servizi tecnici
+- Paragrafo 4, testo `info.privacy.s.4.t`
+  - EN: The site is hosted on GitHub Pages and loads its fonts from Google Fonts. To deliver the pages, these providers receive your IP address and basic browser data. The contact form is delivered to our mailbox by FormSubmit, which receives what you write in it only to forward it to us. These providers may process data outside the European Union.
+  - IT: Il sito è ospitato su GitHub Pages e carica i caratteri da Google Fonts. Per consegnarti le pagine, questi fornitori ricevono il tuo indirizzo IP e i dati di base del browser. Il modulo di contatto ci viene recapitato da FormSubmit, che riceve ciò che scrivi nel modulo solo per inoltrarlo alla nostra casella. Questi fornitori possono trattare i dati fuori dall'Unione Europea.
+- Paragrafo 5, titolo `info.privacy.s.5.h`
+  - EN: Your rights
+  - IT: I tuoi diritti
+- Paragrafo 5, testo `info.privacy.s.5.t`
+  - EN: You can ask us to access, correct, delete or restrict your data, or object to their use, by writing to {email}. You can also lodge a complaint with the Italian data protection authority (Garante per la protezione dei dati personali).
+  - IT: Puoi chiederci di accedere ai tuoi dati, correggerli, cancellarli o limitarne l'uso, oppure opporti al trattamento, scrivendo a {email}. Puoi anche presentare un reclamo al Garante per la protezione dei dati personali.
 
 ## Testi per chi usa uno screen reader (non si vedono)
 

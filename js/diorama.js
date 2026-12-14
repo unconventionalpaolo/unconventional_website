@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
-import { C, M, V, mesh, at, grp, box, rbox, cyl, sph, grain } from './kit.js?v=95';
-import { makeClient, makeFounder, makeFairy, makeCloud, pawnBase, preloadPawns } from './pawns.js?v=95';
-import { makeRobot, SPEC, makeLift, preloadRobots, makeCobot } from './robots.js?v=95';
-import { makeEnv, makeStudio, makeFactory, makeWorkshop, makeGlassWall, WORKSHOP, preloadProps } from './envs.js?v=95';
-import { makePost } from './post.js?v=95';
+import { C, M, V, mesh, at, grp, box, rbox, cyl, sph, grain } from './kit.js?v=101';
+import { makeClient, makeFounder, makeFairy, makeCloud, pawnBase, preloadPawns } from './pawns.js?v=101';
+import { makeRobot, SPEC, makeLift, preloadRobots, makeCobot } from './robots.js?v=101';
+import { makeEnv, makeStudio, makeFactory, makeWorkshop, makeGlassWall, WORKSHOP, preloadProps } from './envs.js?v=101';
+import { makePost } from './post.js?v=101';
 
 /* ============================================================
    Unconventional Minds — diorama, PROVA A BLOCCHI v0.3
@@ -39,14 +39,29 @@ const SECTIONS = [['discover', 0], ['design', 3], ['develop', 6], ['deploy', 9]]
 /* le dodici battute. {part} = dipende dal mercato */
 const TEXT = byLang(l => Array.from({ length: LAST + 1 }, (_, i) => ({ k: CP.get(`beat.${i}.kicker`, l), t: CP.get(`beat.${i}.title`, l), b: CP.get(`beat.${i}.body`, l), n: '', cta: opt(`beat.${i}.cta`, l) })));
 
+/* i riquadri immagine di schede e popup: con le immagini si ingrandiscono al clic, senza immagini mostrano l'etichetta segnaposto */
+const lightbox = () => document.getElementById('lightbox');
+function openLightbox(src, alt) { const im = document.getElementById('lightbox-img'); im.src = src; im.alt = alt; lightbox().hidden = false; }
+function closeLightbox() { lightbox().hidden = true; document.getElementById('lightbox-img').removeAttribute('src'); }
+function tiles(g, dir, images, labels, alt) {
+  g.textContent = ''; g.classList.toggle('n2', images.length === 2);
+  (images.length ? images : labels).forEach(item => { const f = document.createElement('figure');
+    if (!images.length) { f.textContent = item; g.appendChild(f); return; }
+    const im = document.createElement('img'); im.src = dir + item; im.alt = alt; f.className = 'has'; f.tabIndex = 0; f.setAttribute('role', 'button'); f.appendChild(im);
+    f.addEventListener('click', () => openLightbox(im.src, alt)); f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(im.src, alt); } });
+    g.appendChild(f); });
+}
+document.getElementById('lightbox').addEventListener('click', closeLightbox);
+
 /* le schede dei robot */
-const ROBOTS = [['d1n0', []], ['n3m0', []], ['s3m1', []], ['yours', null]]
+const ROBOTS = [['d1n0', ['famiglia.webp', 'studio.webp']], ['n3m0', ['banchina.webp', 'valvola.webp', 'studio.webp']], ['s3m1', ['laboratorio.webp', 'busto.webp', 'studio.webp']], ['yours', null]]
   .map(([id, images]) => ({ id, images, ...byLang(l => ({ name: CP.get(`robot.${id}.name`, l), tag: CP.get(`robot.${id}.tag`, l), story: pairs(`robot.${id}.story`, l), cta: opt(`robot.${id}.cta`, l) })) }));
 const GALLERY = byLang(l => three('robot.gallery', l));
 
 /* i popup di approfondimento: si aprono dai fumetti del cliente, dagli attuatori e dall'etichetta di FR4ME OS */
-const INFO = Object.fromEntries([['problem', '!', 0], ['context', '?', 0], ['cost', '€', 0], ['os', '+', 1], ['hw', '+', 1]]
-  .map(([key, glyph, gal]) => [key, { glyph, ...(gal ? { images: [], gallery: byLang(l => three(`info.${key}.gallery`, l)) } : {}), ...byLang(l => ({ k: CP.get(`info.${key}.kicker`, l), t: CP.get(`info.${key}.title`, l), s: pairs(`info.${key}.s`, l) })) }]));
+const INFO_IMG = { hw: ['attuatori.webp', 'elettronica.png', 'sensori.png'], os: ['concetto.png', 'espressioni.webp'] };      // le immagini dei popup, in assets/info/<popup>/
+const INFO = Object.fromEntries([['problem', '!', 0], ['context', '?', 0], ['cost', '€', 0], ['os', '+', 1], ['hw', '+', 1], ['privacy', '', 0]]
+  .map(([key, glyph, gal]) => [key, { glyph, ...(gal ? { images: INFO_IMG[key] || [], gallery: byLang(l => three(`info.${key}.gallery`, l)) } : {}), ...byLang(l => ({ k: CP.get(`info.${key}.kicker`, l), t: CP.get(`info.${key}.title`, l), s: pairs(`info.${key}.s`, l).map(([h, t]) => [h, t.split('{email}').join(EMAIL)]) })) }]));
 
 
 /* ---------- renderer ---------- */
@@ -319,6 +334,7 @@ function start() {
   addEventListener('scroll', readScroll, { passive: true }); readScroll();
   const goTo = k => scrollTo({ top: story0() + (k / LAST) * maxScroll(), behavior: reduce ? 'auto' : 'smooth' });
   addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !lightbox().hidden) { closeLightbox(); return; }
     if (e.key === 'Escape' && S.info) { closeInfo(); return; }
     if (e.key === 'Escape' && S.focus != null) { unfocus(); return; }
     if (S.focus != null) return;
@@ -365,14 +381,32 @@ function start() {
   { const sep = document.createElement('li'); sep.className = 'sep'; sep.setAttribute('aria-hidden', 'true'); el.sections.appendChild(sep); }
   const PAGES = ['about', 'contact'].map(id => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.dataset.k = 'nav.' + id; b.textContent = CP.get('nav.' + id);
     b.addEventListener('click', () => { if (S.focus != null) unfocus(); scrollTo({ top: document.getElementById(id === 'about' ? 'about-in' : id).getBoundingClientRect().top + scrollY - 150, behavior: (reduce || !S.inPage) ? 'auto' : 'smooth' }); });       /* da dentro la storia si salta: scorrere dodici battute di corsa non serve a nessuno */ li.appendChild(b); el.sections.appendChild(li); return { id, b }; });
-  const pageLang = () => CP.apply(document);       /* tutti i testi con data-k, nella lingua della pagina */
+  const FORM_ENDPOINT = 'https://formsubmit.co/ajax/';   // servizio che inoltra il modulo alla casella in contact.email
+const pageLang = () => { document.documentElement.lang = S.lang; CP.apply(document); };       /* tutti i testi con data-k, nella lingua della pagina */
   const markPage = () => { document.body.classList.toggle('leaving', pageEl.getBoundingClientRect().top < innerHeight - 6);       /* la pagina in fondo è trasparente: quando entra, le scritte del diorama si tolgono */
     const inPage = pageEl.getBoundingClientRect().top < innerHeight * 0.5, inContact = inPage && document.getElementById('contact').getBoundingClientRect().top < innerHeight * 0.6;
     PAGES.forEach(p => p.b.setAttribute('aria-current', String(inPage && (p.id === 'contact') === inContact))); S.inPage = inPage;
     if (inPage) [...el.sections.querySelectorAll('button.sec')].forEach(b => b.setAttribute('aria-current', 'false')); else if (S.wasInPage) S.shown = -1;
     S.wasInPage = inPage; };
   addEventListener('scroll', markPage, { passive: true });
-  { const f = $('#contact-form'), note = $('#form-note'); f.addEventListener('submit', e => { e.preventDefault(); note.textContent = CP.get(f.checkValidity() ? 'form.preview' : 'form.missing', S.lang); }); }
+  { const f = $('#contact-form'), note = $('#form-note'); f.addEventListener('submit', e => {       // niente servizi esterni: prepara l'email nel programma di posta del visitatore
+      e.preventDefault();
+      if (!f.checkValidity()) { note.textContent = CP.get('form.missing', S.lang); return; }
+      const v = n => f.elements[n].value.trim(), lab = k => CP.get(k, S.lang), who = f.elements.who.selectedOptions[0].textContent.trim();
+      const lines = [`${lab('form.name')}: ${v('name')}`]; if (v('company')) lines.push(`${lab('form.company')}: ${v('company')}`);
+      lines.push(`${lab('form.email')}: ${v('email')}`, `${lab('form.who')}: ${who}`, '', v('message').replace(/\r?\n/g, '\r\n'));
+      const subject = lab('form.subject') + ' · ' + (v('company') || v('name'));
+    // invio diretto: il servizio inoltra il messaggio alla casella; se non risponde si ripiega sul programma di posta del visitatore
+    const viaMail = () => { location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\r\n')); note.textContent = lab('form.opening'); };
+    if (f.elements._honey.value) { note.textContent = lab('form.sent'); return; }
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true; note.textContent = lab('form.sending');
+    fetch(FORM_ENDPOINT + EMAIL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ _subject: subject, _template: 'table', _captcha: 'false', [lab('form.name')]: v('name'), [lab('form.company')]: v('company') || '-', email: v('email'), [lab('form.who')]: who, [lab('form.message')]: v('message') }) })
+      .then(r => r.json().then(j => ({ ok: r.ok && String(j.success) === 'true' })))
+      .then(({ ok }) => { if (!ok) throw new Error('refused'); f.reset(); note.textContent = lab('form.sent'); })
+      .catch(() => viaMail())
+      .finally(() => { btn.disabled = false; });
+    }); }
   $('#wordmark').addEventListener('click', e => { e.preventDefault(); unfocus(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });       /* il logo riporta all'apertura */
   const tpl = s => (s || '').replace(/\{(\w+)\}/g, (_, k) => cur.mk[S.lang][k] || '');
   function fillText(k) {
@@ -418,10 +452,7 @@ function start() {
     const st = $('#panel-story'); st.textContent = '';
     x.story.forEach(([h, t]) => { const a = document.createElement('h3'); a.textContent = h; const b = document.createElement('p'); b.textContent = t; st.append(a, b); });
     const g = $('#panel-gallery'); g.textContent = ''; g.hidden = r.images === null;
-    if (r.images !== null) {
-      const list = r.images.length ? r.images : GALLERY[S.lang];
-      list.forEach(item => { const f = document.createElement('figure'); if (r.images.length) { f.className = 'has'; const im = document.createElement('img'); im.src = 'assets/robots/' + r.id + '/' + item; im.alt = x.name; f.appendChild(im); } else f.textContent = item; g.appendChild(f); });
-    }
+    if (r.images !== null) tiles(g, 'assets/robots/' + r.id + '/', r.images, GALLERY[S.lang], x.name);
     const c = $('#panel-cta'); c.hidden = !x.cta; if (x.cta) { c.textContent = x.cta; c.href = 'mailto:' + EMAIL; }
   }
   function focus(i) {
@@ -445,7 +476,7 @@ function start() {
     const st = $('#panel-story'); st.textContent = '';
     x.s.forEach(([h, t]) => { const a = document.createElement('h3'); a.textContent = h; const b = document.createElement('p'); b.textContent = t; st.append(a, b); });
     const g = $('#panel-gallery'); g.textContent = ''; g.hidden = !dta.gallery;
-    if (dta.gallery) (dta.images.length ? dta.images : dta.gallery[S.lang]).forEach(item => { const f = document.createElement('figure'); if (dta.images.length) { f.className = 'has'; const im = document.createElement('img'); im.src = 'assets/info/' + key + '/' + item; im.alt = x.t; f.appendChild(im); } else f.textContent = item; g.appendChild(f); });
+    if (dta.gallery) tiles(g, 'assets/info/' + key + '/', dta.images, dta.gallery[S.lang], x.t);
     $('#panel-cta').hidden = true;
   }
   function openInfo(key) {
@@ -458,6 +489,7 @@ function start() {
     S.info = null; panel.classList.remove('on'); setTimeout(() => { if (!S.info && S.focus == null) { panel.hidden = true; panel.classList.remove('info'); } }, 360);
   }
   $('#panel-close').addEventListener('click', () => { unfocus(); closeInfo(); });
+  $('#foot-privacy').addEventListener('click', () => (S.info === 'privacy' ? closeInfo() : openInfo('privacy')));       // la nota privacy usa lo stesso popup
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
   // zone cliccabili nella scena: i robot in vetrina, lo scaffale dell'hardware e gli attuatori sui giunti
   const hot = [...hits.map(m => ({ mesh: m, on: p => p > LAST - 0.45, go: () => focus(m.userData.i) })), ...hwHits.map(m => ({ mesh: m, on: p => p > 3.1 && p < 5.1, go: () => openInfo('hw') }))];

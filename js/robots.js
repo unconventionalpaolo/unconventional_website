@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { C, M, at, grp, box, rbox, cyl, sph, torus, lathe, bar, bake } from './kit.js?v=95';
-import { pawnBase } from './pawns.js?v=95';
+import { C, M, at, grp, box, rbox, cyl, sph, torus, lathe, bar, bake } from './kit.js?v=101';
+import { pawnBase } from './pawns.js?v=101';
 
 /* ============================================================
    I robot, a dettaglio medio. Guardano verso +z.
    Ogni robot dichiara: il corpo, la "testa" (il pezzo montato per ultimo al banco),
    lo scheletro (giunti e link) e quale attuatore va su ogni giunto.
    D1N0, N3M0 e S3M1 sono volumi fatti a mano (mancano ancora i CAD di D1N0 e S3M1);
-   base mobile con braccio e rover sono concept.
+   base mobile con braccio e rover sono concept (il rover è un modello con texture fatto con Meshy).
    ============================================================ */
 
 const glowMat = () => M(0x2c2a27, { emissive: 0xec5e28, emissiveIntensity: 0, roughness: 0.5 });
@@ -17,8 +17,8 @@ const glowMat = () => M(0x2c2a27, { emissive: 0xec5e28, emissiveIntensity: 0, ro
 export const BASE_H = 0.062;                                          // altezza del piedistallo delle pedine
 const CAD = {}, U = 0.85;                                             // U = unità di scena per metro: come le pedine, un filo più grandi del vero
 export function preloadRobots(loader, base = 'assets/models/') {
-  const one = (key, file) => new Promise(done => loader.load(base + file, g => { CAD[key] = {}; g.scene.traverse(o => { if (o.isMesh) CAD[key][o.name || (o.parent && o.parent.name)] = o.geometry; }); done(); }, undefined, e => { console.warn('modello non caricato: ' + file, e); done(); }));
-  return Promise.all([one('d1n0', 'd1n0.glb'), one('s3m1', 's3m1_busto.glb'), one('n3m0', 'n3m0.glb'), one('agv', 'base_agv.glb'), one('cobot', 'braccio_cobot.glb')]);
+  const one = (key, file) => new Promise(done => loader.load(base + file, g => { CAD[key] = {}; g.scene.traverse(o => { if (o.isMesh) { CAD[key][o.name || (o.parent && o.parent.name)] = o.geometry; if (o.material && o.material.map) { const m = o.material; m.roughness = 0.6; m.metalness = 0; m.envMapIntensity = 0.5; CAD[key].mat = m; } } }); done(); }, undefined, e => { console.warn('modello non caricato: ' + file, e); done(); }));
+  return Promise.all([one('d1n0', 'd1n0.glb'), one('s3m1', 's3m1_busto.glb'), one('n3m0', 'n3m0.glb'), one('agv', 'base_agv.glb'), one('cobot', 'braccio_cobot.glb'), one('rover', 'rover.glb')]);
 }
 const cad = (key, name, mat) => { const m = new THREE.Mesh(CAD[key][name], mat); m.castShadow = true; m.receiveShadow = true; m.scale.setScalar(U); return m; };
 const PI = Math.PI;
@@ -118,7 +118,8 @@ function gripper() {                                                  // blocche
 // il busto con le braccia. flex = spalle in avanti, bend = gomiti (radianti); 0 = braccia lungo i fianchi
 function s3m1Top(glow, flex = 0, bend = 0) {
   const top = grp(cad('s3m1', 'chest', BEIGE));
-  [0.03, 0.044, 0.052, 0.052, 0.044, 0.03].forEach((h, i) => top.add(at(box(0.0028, h, 0.003, glow), (-0.098 + i * 0.0105) * U, 0.168 * U, 0.0778 * U)));       // le feritoie sul petto: da lì esce la luce
+  // la griglia a cuore sul petto, davanti: da lì esce la luce (le feritoie lunghe stanno dietro)
+  [[0.214, 0.2], [0.22, 0.192], [0.22, 0.186], [0.214, 0.18], [0.22, 0.186], [0.22, 0.192], [0.214, 0.2]].forEach(([t, b], i) => top.add(at(box(0.0034, (t - b) * U, 0.003, glow), (0.031 + (i - 3) * 0.0085) * U, (t + b) / 2 * U, 0.0772 * U)));
   [['L', -1], ['R', 1]].forEach(([k, s]) => {
     const up = new THREE.Group(); up.position.set(0, S3.sh[1], 0); up.rotation.x = -flex;
     const um = cad('s3m1', 'u' + k, BEIGE); um.position.set(0, -S3.sh[1], 0);
@@ -209,24 +210,21 @@ function amrBlocks() {
   return { body, head, glow };
 }
 
-/* ---------- concept · rover da campo, stile rover marziano (agricoltura) ---------- */
-const RV = { x: 0.36, zf: 0.42, zm: 0.0, zr: -0.4, wy: 0.125, rock: [0.29, 0.46, 0.1], bog: [0.29, 0.3, -0.2], mast: [-0.16, 0.6, 0.28], head: [-0.16, 1.0, 0.28], arm: [0.12, 0.6, 0.3] };
+/* ---------- concept · rover da campo (agricoltura): pianale su quattro ruote, ognuna su un braccio oscillante (quattro giunti di beccheggio, niente rocker-bogie),
+   paraurti tubolari e un palo con la testa dei sensori. Modello fatto con Meshy, con la sua texture (tools/rover_glb.py): unità di scena, davanti verso +z.
+   RV: ruote (x, quota, z davanti e dietro), perni dei bracci, quota del pianale, palo, centro della testa ---------- */
+const RV = { wx: 0.305, wy: 0.15, wr: 0.149, zf: 0.358, zr: -0.385, px: 0.235, py: 0.31, pzf: 0.27, pzr: -0.3, bed: 0.368, mast: [0.221, 0.382], head: [0.081, 0.741, 0.381] };
 function rover() {
-  const glow = glowMat(), body = grp(at(rbox(0.5, 0.2, 0.82, C.white, 0.06), 0, 0.5, 0), at(rbox(0.42, 0.02, 0.74, C.dark, 0.008), 0, 0.605, 0), at(box(0.3, 0.05, 0.02, C.dark), 0, 0.5, 0.41), at(box(0.1, 0.02, 0.022, C.orange), 0, 0.5, 0.412));
-  [-1, 1].forEach(s => { const x = s * RV.x, xr = s * RV.rock[0], rk = [xr, RV.rock[1], RV.rock[2]], bg = [xr, RV.bog[1], RV.bog[2]];
-    [RV.zf, RV.zm, RV.zr].forEach(z => body.add(at(wheel(0.125, 0.1, C.orange), x, RV.wy, z), bar([xr, RV.wy, z], [x, RV.wy, z], 0.022, C.dim, 8)));
-    body.add(bar(rk, [xr, RV.wy, RV.zf], 0.026, C.mid, 10), bar(rk, bg, 0.026, C.mid, 10), bar(bg, [xr, RV.wy, RV.zm], 0.024, C.mid, 10), bar(bg, [xr, RV.wy, RV.zr], 0.024, C.mid, 10),
-      at(joint(0.04, 0.06, s), xr + s * 0.01, rk[1], rk[2]), at(joint(0.034, 0.05, s), xr + s * 0.01, bg[1], bg[2])); });
-  // cassone con ringhiera tubolare, e una cassetta di raccolto
-  const y0 = 0.62, y1 = 0.8, zx = [[-0.22, -0.38], [0.22, -0.38], [0.22, 0.04], [-0.22, 0.04]];
-  body.add(at(rbox(0.48, 0.03, 0.46, C.dim, 0.01), 0, y0 + 0.005, -0.17));
-  zx.forEach(([x, z], i) => { const [x2, z2] = zx[(i + 1) % 4]; body.add(bar([x, y0, z], [x, y1, z], 0.012, C.steel, 8), bar([x, y1, z], [x2, y1, z2], 0.012, C.steel, 8), bar([x, (y0 + y1) / 2 + 0.01, z], [x2, (y0 + y1) / 2 + 0.01, z2], 0.008, C.steel, 6), at(sph(0.016, C.steel), x, y1, z)); });
-  body.add(at(rbox(0.3, 0.1, 0.24, C.wood, 0.012), 0, 0.685, -0.17), ...[[-0.08, -0.22, C.orange], [0.02, -0.2, C.green], [0.09, -0.13, C.orange], [-0.05, -0.12, C.red], [0.0, -0.16, C.corn], [-0.1, -0.15, C.green]].map(([x, z, m]) => at(sph(0.045, m), x, 0.75, z)));
-  body.add(at(cobotArm(0.62, [0.5, 1.5, 0.7]), ...RV.arm), bar(RV.mast, [RV.mast[0], 0.94, RV.mast[2]], 0.018, C.mid, 10), at(cyl(0.03, 0.035, 0.03, C.dim, 12), RV.mast[0], 0.615, RV.mast[2]),
-    bar([0.2, 0.6, -0.36], [0.2, 0.98, -0.36], 0.006, C.dim, 6), at(sph(0.018, C.orange), 0.2, 0.98, -0.36));
-  const eye = x => grp(at(cyl(0.034, 0.034, 0.03, C.dark, 16), x, 0, 0.06, PI / 2, 0, 0), at(torus(0.03, 0.008, glow), x, 0, 0.077));
-  const head = grp(rbox(0.22, 0.1, 0.11, C.white, 0.035), eye(-0.052), eye(0.052), at(cyl(0.022, 0.022, 0.05, C.dim, 10), 0, -0.07, 0));
-  return { body, head, glow };
+  const glow = glowMat(), crate = [at(rbox(0.3, 0.1, 0.24, C.wood, 0.012), 0, RV.bed + 0.05, -0.14),                                    // una cassetta di raccolto sul pianale
+    ...[[-0.08, -0.19, C.orange], [0.02, -0.17, C.green], [0.09, -0.1, C.orange], [-0.05, -0.09, C.red], [0.0, -0.13, C.corn], [-0.1, -0.12, C.green]].map(([x, z, m]) => at(sph(0.045, m), x, RV.bed + 0.115, z))];
+  if (CAD.rover && CAD.rover.body && CAD.rover.head) {
+    const part = n => { const m = new THREE.Mesh(CAD.rover[n], CAD.rover.mat); m.castShadow = true; m.receiveShadow = true; return m; };
+    return { body: grp(part('body'), ...crate), head: grp(part('head'), at(box(0.13, 0.012, 0.006, glow), -0.02, -0.012, 0.043)), glow };
+  }
+  // se il modello manca: gli stessi ingombri, a blocchi
+  const body = grp(at(rbox(0.42, 0.11, 1.0, C.white, 0.03), 0, RV.bed - 0.055, 0), at(rbox(0.04, 0.34, 0.05, C.mid, 0.012), RV.mast[0], RV.bed + 0.17, RV.mast[1]), ...crate);
+  [-1, 1].forEach(s => [[RV.zf, RV.pzf], [RV.zr, RV.pzr]].forEach(([z, pz]) => body.add(at(wheel(RV.wr, 0.11, C.grey), s * RV.wx, RV.wy, z), bar([s * RV.px, RV.py, pz], [s * (RV.wx - 0.06), RV.wy, z], 0.03, C.dark, 10), at(joint(0.04, 0.06, s), s * RV.px, RV.py, pz))));
+  return { body, head: grp(rbox(0.36, 0.08, 0.08, C.mid, 0.025), at(box(0.13, 0.012, 0.006, glow), -0.02, -0.012, 0.043)), glow };
 }
 
 /* ---------- le schede dei robot: scheletro, attuatori, misure per il montaggio ---------- */
@@ -250,12 +248,13 @@ const SPEC = {
     SK: { wl: [-0.34, 0.085, 0], wr: [0.34, 0.085, 0], body: [0, 0.15, 0], a0: [0, 0.264, -0.17], a1: [0.115, 0.327, -0.17], a2: [0.115, 0.688, -0.17], a3: [0.03, 0.688, 0.163], a4: [0.105, 0.61, 0.163], tool: [0.105, 0.553, 0.163] },
     LINKS: [['wl', 'body'], ['wr', 'body'], ['body', 'a0'], ['a0', 'a1'], ['a1', 'a2'], ['a2', 'a3'], ['a3', 'a4'], ['a4', 'tool']],
     JOINTS: [['wl', 'ruota', 0.2, 'x'], ['wr', 'ruota', 0.2, 'x'], ['body', 'att_122', 0.26, 'y'], ['a0', 'att_96', 0.17, 'y'], ['a1', 'att_96', 0.16, 'x'], ['a2', 'att_76', 0.14, 'x'], ['a3', 'att_53', 0.11, 'x'], ['a4', 'att_53', 0.1, 'y'], ['tool', 'att_48', 0.09, 'z']] },
-  rover: { name: null, concept: true, make: rover, base: 0.66, headRest: RV.head, headFloor: 0.08, grip: [0.2, 0], orbit: 1.25,
-    SK: { fl: [-RV.x, RV.wy, RV.zf], ml: [-RV.x, RV.wy, RV.zm], rl: [-RV.x, RV.wy, RV.zr], fr: [RV.x, RV.wy, RV.zf], mr: [RV.x, RV.wy, RV.zm], rr: [RV.x, RV.wy, RV.zr],
-      kl: [-RV.rock[0], RV.rock[1], RV.rock[2]], kr: RV.rock, bl: [-RV.bog[0], RV.bog[1], RV.bog[2]], br: RV.bog, body: [0, 0.5, 0], mast: [-0.16, 0.74, 0.28], head: RV.head, a0: [0.12, 0.64, 0.3], a1: [0.12, 0.84, 0.4], tool: [0.12, 0.74, 0.58] },
-    LINKS: [['fl', 'kl'], ['kl', 'bl'], ['bl', 'ml'], ['bl', 'rl'], ['fr', 'kr'], ['kr', 'br'], ['br', 'mr'], ['br', 'rr'], ['kl', 'body'], ['kr', 'body'], ['body', 'mast'], ['mast', 'head'], ['body', 'a0'], ['a0', 'a1'], ['a1', 'tool']],
-    JOINTS: [['fl', 'ruota', 0.24, 'x'], ['ml', 'ruota', 0.24, 'x'], ['rl', 'ruota', 0.24, 'x'], ['fr', 'ruota', 0.24, 'x'], ['mr', 'ruota', 0.24, 'x'], ['rr', 'ruota', 0.24, 'x'], ['kl', 'att_76', 0.13, 'x'], ['kr', 'att_76', 0.13, 'x'], ['bl', 'att_53', 0.1, 'x'], ['br', 'att_53', 0.1, 'x'],
-      ['body', 'att_122', 0.24, 'y'], ['mast', 'att_53', 0.1, 'y'], ['head', 'att_48', 0.09, 'z'], ['a0', 'att_76', 0.12, 'y'], ['a1', 'att_53', 0.1, 'x'], ['tool', 'att_48', 0.08, 'z']] },
+  rover: { name: null, concept: true, make: rover, base: 0.68, headRest: RV.head, headFloor: 0.09, grip: [0.2, 0], orbit: 1.25,
+    SK: { fl: [-RV.wx, RV.wy, RV.zf], fr: [RV.wx, RV.wy, RV.zf], rl: [-RV.wx, RV.wy, RV.zr], rr: [RV.wx, RV.wy, RV.zr],
+      pfl: [-RV.px, RV.py, RV.pzf], pfr: [RV.px, RV.py, RV.pzf], prl: [-RV.px, RV.py, RV.pzr], prr: [RV.px, RV.py, RV.pzr], mast: [RV.mast[0], 0.56, RV.mast[1]], head: RV.head },
+    // quattro ruote, quattro bracci oscillanti (beccheggio) sul telaio, il palo che gira e la testa che si inclina
+    LINKS: [['fl', 'pfl'], ['fr', 'pfr'], ['rl', 'prl'], ['rr', 'prr'], ['pfl', 'pfr'], ['prl', 'prr'], ['pfl', 'prl'], ['pfr', 'prr'], ['pfr', 'mast'], ['mast', 'head']],
+    JOINTS: [['fl', 'ruota', 0.27, 'x'], ['fr', 'ruota', 0.27, 'x'], ['rl', 'ruota', 0.27, 'x'], ['rr', 'ruota', 0.27, 'x'], ['pfl', 'att_76', 0.13, 'x'], ['pfr', 'att_76', 0.13, 'x'], ['prl', 'att_76', 0.13, 'x'], ['prr', 'att_76', 0.13, 'x'],
+      ['mast', 'att_53', 0.1, 'y'], ['head', 'att_48', 0.09, 'x']] },
 };
 
 /* costruisce un esemplare: corpo e testa fusi in poche mesh; own = materiali propri, per farlo comparire in dissolvenza */

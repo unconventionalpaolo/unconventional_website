@@ -31,3 +31,5 @@ Gli arredi qui sotto vengono da Sketchfab, scaricati il 2026-12-13, e sono stati
 ## Altri modelli di terzi già nel sito
 
 - Braccio collaborativo e base AGV del concept manifattura: licenza da verificare (vedi LEGGIMI, v0.10).
+
+- `assets/models/rover.glb` — rover agricolo: modello generato con Meshy da Paolo (account UM), alleggerito con `tools/rover_glb.py`.
