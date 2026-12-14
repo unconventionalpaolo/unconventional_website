@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
-import { C, M, V, mesh, at, grp, box, rbox, cyl, sph, grain } from './kit.js?v=101';
-import { makeClient, makeFounder, makeFairy, makeCloud, pawnBase, preloadPawns } from './pawns.js?v=101';
-import { makeRobot, SPEC, makeLift, preloadRobots, makeCobot } from './robots.js?v=101';
-import { makeEnv, makeStudio, makeFactory, makeWorkshop, makeGlassWall, WORKSHOP, preloadProps } from './envs.js?v=101';
-import { makePost } from './post.js?v=101';
+import { C, M, V, mesh, at, grp, box, rbox, cyl, sph, grain } from './kit.js?v=104';
+import { makeClient, makeFounder, makeFairy, makeCloud, pawnBase, preloadPawns } from './pawns.js?v=104';
+import { makeRobot, SPEC, makeLift, preloadRobots, makeCobot } from './robots.js?v=104';
+import { makeEnv, makeStudio, makeFactory, makeWorkshop, makeGlassWall, WORKSHOP, preloadProps } from './envs.js?v=104';
+import { makePost } from './post.js?v=104';
 
 /* ============================================================
    Unconventional Minds — diorama, PROVA A BLOCCHI v0.3
@@ -80,6 +80,7 @@ function start() {
   renderer.shadowMap.type = SHM === 'vsm' ? THREE.VSMShadowMap : SHM === 'soft' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;      // ombre con il bordo sfumato
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.26;                      // i bianchi non bruciano, l'arancione resta arancione
   renderer.info.autoReset = false;
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;       /* le ombre si ricalcolano solo quando si muove qualcosa che fa ombra o si sposta la luce: lo decide frame() */
   const post = Q.get('fx') === '0' ? null : makePost(renderer, { samples: small ? 0 : 4 });
   const scene = new THREE.Scene();
   const BG_DAY = new THREE.Color(0xdcd9d3), BG_DARK = new THREE.Color(0x27241f), bg = new THREE.Color();
@@ -97,6 +98,7 @@ function start() {
   Object.assign(key.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 70 });
   key.shadow.bias = -0.0002; key.shadow.normalBias = 0.05; key.shadow.radius = +(Q.get('sr') || (SHM === 'vsm' ? 3 : 2.4)); key.shadow.blurSamples = 12;
   const rim = new THREE.DirectionalLight(0xcfe0ff, L.rim);
+  const keyAt = new THREE.Vector3();
   scene.add(key, key.target, rim, rim.target);
   // un ambiente morbido per i riflessi: dà alle pedine l'aria di plastica verniciata
   const envScene = new THREE.Scene();
@@ -244,6 +246,7 @@ function start() {
   const FAIRY_POS = V(C_.x - 0.75, BENCH_Y, 0.48);
   const sparks = Array.from({ length: 10 }, () => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc27a, transparent: true })); scene.add(s); return s; });
   const soulLight = new THREE.PointLight(0xff9a55, 0, 4, 2); scene.add(soulLight);
+  const facLights = [...spots, fill, front, soulLight];       // le luci che servono solo in fabbrica
 
   // E · il cliente, dopo la fabbrica: il robot arriva, e resta connesso al cloud
   const cloud = makeCloud(); scene.add(cloud);
@@ -610,6 +613,7 @@ const pageLang = () => { document.documentElement.lang = S.lang; CP.apply(docume
     const cast = seg(p, 7.42, 7.72); fairy.userData.star.getWorldPosition(tmp2);
     sparks.forEach((s, n) => { const u = clamp01(cast * 1.5 - n * 0.05); s.visible = u > 0 && u < 1; s.position.lerpVectors(tmp2, headW, u); s.position.y += Math.sin(Math.PI * u) * (0.25 + (n % 3) * 0.08); s.position.x += Math.sin(n * 2.1 + time * 3) * 0.05; s.material.opacity = 1 - u * 0.4; });
     soulLight.position.copy(headW); soulLight.intensity = soul * 3 * (0.5 + f * 0.5) * (1 - eseg(p, 8.3, 8.6));
+    { const on = f > 0.0001 || soulLight.intensity > 0.001; if (on !== S.facOn) { S.facOn = on; facLights.forEach(l => { l.visible = on; }); } }       /* di giorno le cinque luci della fabbrica sono spente: da invisibili non entrano nel calcolo di ogni pixel */
 
     // --- 9→10 · sempre connesso: la nuvola, gli aggiornamenti che scendono, la flotta ---
     const cIn = eseg(p, 9.08, 9.4); cloud.visible = cIn > 0; cloud.position.set(CLOUD_POS.x, (1 - cIn) * 4.5, CLOUD_POS.z);
@@ -657,7 +661,8 @@ const pageLang = () => { document.documentElement.lang = S.lang; CP.apply(docume
       const sx = (portrait === 1 && innerWidth > 960 ? SHIFT : 0) * (1 - ease(S.fk));       /* su schermi larghi la scena sta un po' a destra, per lasciare a sinistra lo spazio a titolo e testo; con un robot in primo piano torna al centro */
       if (k > 0 || sx > 0) camera.setViewOffset(innerWidth, innerHeight, -sx * innerWidth, k * innerHeight, innerWidth, innerHeight); else if (camera.view && camera.view.enabled) camera.clearViewOffset();
       if (post) post.uniforms.centre.value.x = 0.5 + sx; }       /* in fondo si continua a scendere: l'inquadratura scivola giù di uno schermo insieme alla pagina che sale, così il diorama esce in alto alla velocità dello scorrimento e sotto resta il suo fondo, alla stessa distanza (stessa grana, stessa luce) */
-    key.position.copy(camT).add(tmp.set(-17, 14.5, 9.5)); key.target.position.copy(camT); rim.position.copy(camT).add(tmp.set(10, 7, 13)); rim.target.position.copy(camT); camera.updateMatrixWorld();
+    keyAt.set(Math.round(camT.x), Math.round(camT.y), Math.round(camT.z));       /* la luce che fa le ombre segue la camera a passi di un'unità: la direzione non cambia, e finché resta nella stessa casella la mappa delle ombre non va rifatta */
+    key.position.copy(keyAt).add(tmp.set(-17, 14.5, 9.5)); key.target.position.copy(keyAt); rim.position.copy(camT).add(tmp.set(10, 7, 13)); rim.target.position.copy(camT); camera.updateMatrixWorld();
     canvas.style.filter = S.fk > 0.01 ? `blur(${(S.fk * 7).toFixed(1)}px) brightness(${(1 - S.fk * 0.08).toFixed(2)})` : '';
 
     // --- etichette ---
@@ -666,22 +671,61 @@ const pageLang = () => { document.documentElement.lang = S.lang; CP.apply(docume
     showStep(Math.round(p));
   }
 
-  function frame(now) {
-    requestAnimationFrame(frame);
+  /* ---------- si disegna solo quando serve ----------
+     A ogni giro si calcola una "firma" di ciò che si vede: posizione di ogni oggetto dentro l'inquadratura (con un margine, per le ombre che
+     entrano da fuori), stato dei materiali, luci, camera, fondo. Se la firma è uguale a quella del fotogramma già a schermo, non si ridisegna.
+     Una seconda firma, dei soli oggetti che fanno ombra più la posizione della luce, dice se va rifatta la mappa delle ombre.
+     Per sicurezza si ridisegna comunque due volte al secondo. */
+  scene.matrixWorldAutoUpdate = false;                       // le matrici si aggiornano una volta sola, qui, non di nuovo dentro render()
+  const SIG = { v: 0, c: 0 }, sigFr = new THREE.Frustum(), sigPM = new THREE.Matrix4(), sigSp = new THREE.Sphere(), sigMats = new Set(); let sigN = 0;
+  const c3 = c => c ? c.r + c.g * 2 + c.b * 3 : 0;
+  function sigWalk(o) {
+    if (!o.visible) return;
+    if (o.isMesh || o.isLine || o.isSprite || o.isPoints) {
+      const g = o.geometry; let inView = true;
+      if (o.frustumCulled !== false && g && !o.isInstancedMesh) { if (g.boundingSphere === null) g.computeBoundingSphere(); sigSp.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); sigSp.radius += 2.5; inView = sigFr.intersectsSphere(sigSp); }
+      if (inView) {
+        const e = o.matrixWorld.elements; let s = 0; for (let i = 0; i < 16; i++) s += e[i] * (i + 1);
+        const w = 1 + (++sigN % 13); SIG.v += s * w + o.layers.mask * 0.37; if (o.castShadow) SIG.c += s * w + 0.61;
+        if (g && g.drawRange.count !== Infinity) SIG.v += g.drawRange.count * 0.001;
+        const m = o.material;
+        if (m && !sigMats.has(m)) { sigMats.add(m); SIG.v += m.opacity * 3.1 + (m.emissiveIntensity || 0) * 5.3 + c3(m.color) + c3(m.emissive) * 1.7 + (m.map ? m.map.version * 0.013 : 0) + (m.emissiveMap ? m.emissiveMap.version * 0.017 : 0) + (m.visible ? 0 : 0.9); }
+      }
+    } else if (o.isLight) { const e = o.matrixWorld.elements; SIG.v += o.intensity * 7.7 + c3(o.color) + e[12] + e[13] * 2 + e[14] * 3; }
+    const ch = o.children; for (let i = 0; i < ch.length; i++) sigWalk(ch[i]);
+  }
+  function signature() {
+    sigPM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); sigFr.setFromProjectionMatrix(sigPM);
+    SIG.v = 0; SIG.c = 0; sigN = 0; sigMats.clear(); sigWalk(scene);
+    const ce = camera.matrixWorld.elements, pe = camera.projectionMatrix.elements; for (let i = 0; i < 16; i++) SIG.v += ce[i] * (i + 2) * 1.3 + pe[i] * (i + 3) * 0.7;
+    SIG.v += c3(bg) * 5 + scene.environmentIntensity * 11 + renderer.toneMappingExposure + (post ? post.uniforms.centre.value.x * 3 + post.uniforms.blur.value : 0) + sigN * 0.5 + (S.drawn != null ? 0.77 : 0);
+    SIG.c += keyAt.x * 1.7 + keyAt.y * 2.9 + keyAt.z * 4.3 + sigN * 0.5;
+  }
+  /* gli shader si preparano subito, per tutti i materiali e per le due situazioni di luce (giorno, fabbrica): così accendere le luci della fabbrica non fa uno scatto */
+  try { const t = post ? post.target : null; [true, false].forEach(on => { facLights.forEach(l => { l.visible = on; }); renderer.setRenderTarget(t); renderer.compile(scene, camera); }); renderer.setRenderTarget(null); } catch (e) { console.warn('preparazione shader', e); }
+
+  function frame(now) { requestAnimationFrame(frame); tick(now); }
+  function tick(now) {
     const under = pageEl.getBoundingClientRect().top <= 0;       /* in fondo la scena è uscita in alto e resta solo il fondo: si disegna finché non è fermo (colore di giorno compreso), poi quel fotogramma resta lì */
     if ((under && S.frozen && !S.redraw) || (window.__introCover && S.frames > 4 && S.pin == null)) { S.last = now; return; }
-    S.frozen = under && Math.abs(S.p - S.target) < 0.004 && S.pin == null; S.redraw = false;       /* sotto l'apertura o la pagina classica la scena non si vede; i primi fotogrammi servono a preparare gli shader */
+    S.frozen = under && Math.abs(S.p - S.target) < 0.004 && S.pin == null; if (S.redraw) S.redraw0 = true; S.redraw = false;       /* sotto l'apertura o la pagina classica la scena non si vede; i primi fotogrammi servono a preparare gli shader */
     S.frames = (S.frames || 0) + 1;                    /* la pagina classica copre tutta la scena: inutile disegnarla */
-    const raw = (now - S.last) / 1000; S.last = now; const dt = Math.min(0.1, raw);
+    const raw = Math.max(0, (now - S.last) / 1000); S.last = now; const dt = Math.min(0.1, raw);       /* mai un tempo negativo: farebbe divergere le transizioni */
     if (S.focus == null) readScroll();
     S.p = reduce ? S.target : S.p + (S.target - S.p) * (1 - Math.exp(-7 * Math.min(0.5, raw)));
     if (Math.abs(S.target - S.p) < 0.0005) S.p = S.target;
+    const forced = S.redraw0 || S.frames < 12 || now - (S.drawnAt || 0) > 500; S.redraw0 = false;
     update(S.p, now / 1000, dt);
+    scene.updateMatrixWorld(); signature();
+    if (SIG.v === S.sigV) S.sameCount = (S.sameCount || 0) + 1;       /* contatore per le prove */
+    if (!forced && SIG.v === S.sigV) return;                       /* niente è cambiato in ciò che si vede: resta il fotogramma di prima */
+    if (forced || SIG.c !== S.sigC) renderer.shadowMap.needsUpdate = true;
+    S.sigV = SIG.v; S.sigC = SIG.c; S.drawnAt = now; S.drawCount = (S.drawCount || 0) + 1;
     renderer.info.reset(); camera.layers.set(0); scene.environment = env1;
     if (post) post.render(scene, camera); else { renderer.setRenderTarget(null); renderer.render(scene, camera); }
     if (r2 && S.drawn != null) { cam2.copy(camera); cam2.layers.set(1); scene.environment = env2; r2.render(scene, cam2); scene.environment = env1; }
   }
   requestAnimationFrame(frame);
   document.body.classList.add('ready');                                    /* la scena è pronta: l'apertura può lasciarla vedere */
-  window.__dio = { S, goTo, focus, unfocus, setMarket, openInfo, closeInfo, set: v => { S.pin = v; S.target = S.p = v; }, info: () => renderer.info.render, bundles, post, lights: { L, hemi, key, rim }, renderer, scene, camera };     // per le prove
+  window.__dio = { tick, S, goTo, focus, unfocus, setMarket, openInfo, closeInfo, set: v => { S.pin = v; S.target = S.p = v; }, info: () => renderer.info.render, bundles, post, lights: { L, hemi, key, rim }, renderer, scene, camera };     // per le prove
 }

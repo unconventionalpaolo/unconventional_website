@@ -85,6 +85,7 @@ export function makePost(renderer, o = {}) {
   const maxBlur = o.blur ?? 11;                                    // in pixel CSS, ai bordi dello schermo
 
   return {
+    target: rtA,
     uniforms: { ao: mix.uniforms.uAO, blur: out.uniforms.uMax, r0: out.uniforms.uR0, r1: out.uniforms.uR1, grain: out.uniforms.uGrain, centre: out.uniforms.uCentre },
     setSize(w, h) {
       const W = Math.max(2, Math.round(w * pr)), H = Math.max(2, Math.round(h * pr)), hw = Math.max(2, W >> 1), hh = Math.max(2, H >> 1);

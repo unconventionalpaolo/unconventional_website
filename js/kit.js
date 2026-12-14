@@ -101,12 +101,18 @@ function prep(geo, m) {
   }
   return g;
 }
-export function bake(g) {
+/* key: per gli oggetti costruiti più volte uguali (i robot: scena, officina, flotta, vetrina). La geometria fusa si calcola
+   alla prima copia e le altre la riusano: stessi triangoli a schermo, ma un ottavo della memoria e del tempo di preparazione */
+const baked = new Map();
+export function bake(g, key) {
   g.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), by = new Map(), mm = new THREE.Matrix4();
-  g.traverse(o => { if (o.isMesh) { const k = o.material; if (!by.has(k)) by.set(k, []); by.get(k).push(prep(o.geometry, mm.multiplyMatrices(inv, o.matrixWorld))); } });
-  const out = new THREE.Group();
-  by.forEach((geos, mat) => { const merged = mergeGeometries(geos, false); geos.forEach(x => x.dispose()); if (merged) out.add(mesh(merged, mat)); });
+  let hit = key ? baked.get(key) : null;
+  if (hit) { g.traverse(o => { if (o.isMesh && !by.has(o.material)) by.set(o.material, null); }); if (hit.length !== by.size) { hit = null; by.clear(); } }
+  if (!hit) g.traverse(o => { if (o.isMesh) { const k = o.material; if (!by.has(k)) by.set(k, []); by.get(k).push(prep(o.geometry, mm.multiplyMatrices(inv, o.matrixWorld))); } });
+  const out = new THREE.Group(), store = []; let n = 0;
+  by.forEach((geos, mat) => { const merged = hit ? hit[n++] : mergeGeometries(geos, false); if (!hit) { geos.forEach(x => x.dispose()); store.push(merged); } if (merged) out.add(mesh(merged, mat)); });
+  if (key && !hit) baked.set(key, store);
   out.position.copy(g.position); out.quaternion.copy(g.quaternion); out.scale.copy(g.scale); out.userData = g.userData;
   return out;
 }
