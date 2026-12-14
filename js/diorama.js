@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
-import { C, M, V, mesh, at, grp, box, rbox, cyl, sph, grain } from './kit.js?v=83';
-import { makeClient, makeFounder, makeFairy, makeCloud, pawnBase, preloadPawns } from './pawns.js?v=83';
-import { makeRobot, SPEC, makeLift, preloadRobots, makeCobot } from './robots.js?v=83';
-import { makeEnv, makeStudio, makeFactory, makeWorkshop, makeGlassWall, WORKSHOP, preloadProps } from './envs.js?v=83';
-import { makePost } from './post.js?v=83';
+import { C, M, V, mesh, at, grp, box, rbox, cyl, sph, grain } from './kit.js?v=95';
+import { makeClient, makeFounder, makeFairy, makeCloud, pawnBase, preloadPawns } from './pawns.js?v=95';
+import { makeRobot, SPEC, makeLift, preloadRobots, makeCobot } from './robots.js?v=95';
+import { makeEnv, makeStudio, makeFactory, makeWorkshop, makeGlassWall, WORKSHOP, preloadProps } from './envs.js?v=95';
+import { makePost } from './post.js?v=95';
 
 /* ============================================================
    Unconventional Minds — diorama, PROVA A BLOCCHI v0.3
@@ -21,94 +21,32 @@ const ease = k => k * k * (3 - 2 * k);
 const seg = (x, a, b) => clamp01((x - a) / (b - a));
 const eseg = (x, a, b) => ease(seg(x, a, b));
 const LAST = 11;
-const EMAIL = 'info@unconventionalminds.it';       // segnaposto, da confermare
+/* ---------- i testi: stanno tutti in copy.md (inglese e italiano), letto da copy.js. Qui restano solo la struttura e i nomi delle chiavi ---------- */
+const CP = await window.COPY.ready;
+const byLang = f => ({ en: f('en'), it: f('it') });
+const opt = (key, l) => (CP.has(key) ? CP.get(key, l) : '');
+const pairs = (prefix, l) => { const out = []; for (let n = 1; CP.has(`${prefix}.${n}.h`) || CP.has(`${prefix}.${n}.t`); n++) out.push([opt(`${prefix}.${n}.h`, l), opt(`${prefix}.${n}.t`, l)]); return out; };       // quanti paragrafi ci sono in copy.md, tanti ne escono
+const three = (prefix, l) => [1, 2, 3].map(n => CP.get(`${prefix}.${n}`, l));
+const EMAIL = CP.get('contact.email', 'en');
 
-/* ---------- i mercati: chi è il cliente, che problema ha, che robot nasce (testi provvisori) ---------- */
-const MARKETS = [
-  { id: 'health', robot: 'd1n0',
-    en: { label: 'Healthcare', who: 'Care home director', pain: '“Staff time is our scarcest resource.”', is: 'this one is D1N0', part: "D1N0's head", place: 'at work in the care home' },
-    it: { label: 'Sanità', who: 'Direttore sanitario', pain: '«Il tempo del personale è la risorsa più scarsa.»', is: 'questo è D1N0', part: 'la testa di D1N0', place: 'al lavoro nella RSA' } },
-  { id: 'sea', robot: 'n3m0',
-    en: { label: 'Maritime', who: 'Port operator', pain: '“Underwater inspections are slow, costly and risky.”', is: 'this one is N3M0', part: "N3M0's sensor head", place: 'at work on the quay' },
-    it: { label: 'Marittimo', who: 'Operatore portuale', pain: '«Le ispezioni subacquee sono lente, costose e rischiose.»', is: 'questo è N3M0', part: 'la testa sensori di N3M0', place: 'al lavoro in banchina' } },
-  { id: 'factory', robot: 'amr',
-    en: { label: 'Manufacturing', who: 'Production manager', pain: '“Moving parts between stations eats skilled hours.”', is: 'concept: a mobile base with an arm', part: 'the arm on the mobile base', place: 'at work on the shop floor' },
-    it: { label: 'Manifattura', who: 'Direttore di produzione', pain: '«Spostare i pezzi tra le postazioni brucia ore di personale qualificato.»', is: 'concept: base mobile con braccio', part: 'il braccio sulla base mobile', place: 'al lavoro in reparto' } },
-  { id: 'agri', robot: 'rover',
-    en: { label: 'Agriculture', who: 'Farmer', pain: '“At harvest there are never enough hands.”', is: 'concept: a field rover with an arm', part: "the rover's camera head", place: 'at work in the field' },
-    it: { label: 'Agricoltura', who: 'Agricoltore', pain: '«Al raccolto le braccia non bastano mai.»', is: 'concept: rover da campo con braccio', part: 'la testa con le camere del rover', place: 'al lavoro nel campo' } },
-  { id: 'rnd', robot: 's3m1',
-    en: { label: 'R&D', who: 'Head of R&D', pain: '“We lose months building the robot before the research starts.”', is: 'this one is S3M1', part: "S3M1's chest and arms", place: 'at work in the lab' },
-    it: { label: 'Ricerca', who: 'Responsabile R&D', pain: '«Perdiamo mesi a costruire il robot prima di iniziare la ricerca.»', is: 'questo è S3M1', part: 'il busto con le braccia di S3M1', place: 'al lavoro in laboratorio' } },
-];
+/* i mercati: chi è il cliente, che ambiente, che robot nasce. label = voce del menu, part = il pezzo montato al banco ({part} nella battuta 07) */
+const MARKETS = [['health', 'd1n0'], ['sea', 'n3m0'], ['factory', 'amr'], ['agri', 'rover'], ['rnd', 's3m1']]
+  .map(([id, robot]) => ({ id, robot, ...byLang(l => ({ label: CP.get(`market.${id}.label`, l), part: CP.get(`market.${id}.part`, l) })) }));
 const MK = Object.fromEntries(MARKETS.map(m => [m.id, m]));
 // le quattro sezioni del sito: ognuna copre tre battute della storia
-const SECTIONS = [['Discover', 0], ['Design', 3], ['Develop', 6], ['Deploy', 9]];
+const SECTIONS = [['discover', 0], ['design', 3], ['develop', 6], ['deploy', 9]];
 
-/* ---------- testi delle battute (inglese principale, italiano). {chiave} = dipende dal mercato ---------- */
-const TEXT = {
-  en: [
-    { k: 'UNCONVENTIONAL MINDS', t: 'The right robot for the right job.', b: 'We design, build and deliver purpose-built robots, for any industry. Pick your scenario in the bar above, then scroll to see how one is born.', n: 'scroll ↓' },
-    { k: '01 · LISTEN', t: 'It starts with your problem.', b: "You tell us what slows your work down: where, how often, what doesn't work today. Together we define the problem, and how a robot could solve it.", n: '{pain}' },
-    { k: '02 · BRIEF', t: 'From a conversation to a brief.', b: 'The job, the environment, the payload. That is all the design needs to start.', n: '' },
-    { k: '03 · DESIGN', t: 'Generative AI designs the robot.', b: "From a digital twin of your problem, our models study the task and generate the robot's topology: a skeleton of joints and links.", n: 'digital twin → topology → skeleton' },
-    { k: '04 · HARDWARE', t: 'Every joint picks its muscle.', b: 'Each joint of the skeleton gets an actuator from our hardware ecosystem: modular, already tested, ready to order. Nothing is invented from scratch.', n: 'FR4ME HW' },
-    { k: '05 · THE RIGHT ROBOT', t: 'The skeleton becomes a robot.', b: 'Mobile robots, manipulators, or both. They move things, collect data, handle coarse and fine manipulation. The right robot for the right task.', n: '{is}' },
-    { k: '06 · FABRICATION', t: 'Built by robots, on demand.', b: 'The design goes straight to production. Standard modules, assembled where the lights can stay low.', n: '' },
-    { k: '07 · ASSEMBLY', t: 'Robots building robots.', b: 'Every robot is made from our modular hardware. Here two arms mount {part}.', n: '' },
-    { k: '08 · THE SOUL', t: 'Then we give it a soul.', b: 'We install FR4ME, our operating system: everything that turns a robot into a product. And our own human-robot interaction system, which gives it a character people can read.', n: 'FR4ME OS + HRI' },
-    { k: '09 · DELIVERY', t: 'It rolls out, straight to you.', b: 'Tested, delivered, at work where you work.', n: '{place}' },
-    { k: '10 · ALWAYS CONNECTED', t: 'Delivery is not the end.', b: 'Every robot stays connected to our cloud. It receives over-the-air updates, sends its data back, and the whole fleet is managed from one place.', n: 'cloud · OTA · fleet' },
-    { k: '11 · YOURS NEXT', t: 'D1N0, N3M0, S3M1. The next one is yours.', b: 'Three robots in the making. Click one to read its story. The fourth pedestal is waiting for your job.', n: '', cta: 'Tell us about your job' },
-  ],
-  it: [
-    { k: 'UNCONVENTIONAL MINDS', t: 'Il robot giusto per il lavoro giusto.', b: 'Progettiamo, costruiamo e consegniamo robot su misura, per qualsiasi settore. Scegli il tuo scenario nella barra in alto, poi scorri per vedere come ne nasce uno.', n: 'scorri ↓' },
-    { k: '01 · ASCOLTO', t: 'Si parte dal tuo problema.', b: 'Ci racconti cosa rallenta il tuo lavoro: dove, quante volte, cosa non funziona oggi. Insieme definiamo il problema, e come un robot potrebbe risolverlo.', n: '{pain}' },
-    { k: '02 · BRIEF', t: 'Da una conversazione a un brief.', b: "Il lavoro, l'ambiente, il carico. Al progetto basta questo per partire.", n: '' },
-    { k: '03 · PROGETTO', t: "L'AI generativa progetta il robot.", b: 'Dal digital twin del tuo problema, i nostri modelli studiano il compito e generano la topologia del robot: uno scheletro di giunti e link.', n: 'digital twin → topologia → scheletro' },
-    { k: '04 · HARDWARE', t: 'Ogni giunto sceglie il suo muscolo.', b: 'A ogni giunto dello scheletro viene assegnato un attuatore del nostro ecosistema hardware: modulare, già collaudato, pronto da ordinare. Niente si inventa da zero.', n: 'FR4ME HW' },
-    { k: '05 · IL ROBOT GIUSTO', t: 'Lo scheletro diventa un robot.', b: 'Robot mobili, manipolatori, o tutti e due. Spostano cose, raccolgono dati, fanno manipolazione grossolana e fine. Il robot giusto per il compito giusto.', n: '{is}' },
-    { k: '06 · FABBRICAZIONE', t: 'Costruito da robot, a richiesta.', b: 'Il progetto va dritto in produzione. Moduli standard, assemblati dove le luci possono restare basse.', n: '' },
-    { k: '07 · ASSEMBLAGGIO', t: 'Robot che costruiscono robot.', b: 'Ogni robot nasce dal nostro hardware modulare. Qui due braccia montano {part}.', n: '' },
-    { k: "08 · L'ANIMA", t: "Poi gli diamo un'anima.", b: 'Installiamo FR4ME, il nostro sistema operativo: tutto ciò che fa di un robot un prodotto. E il nostro sistema di interazione uomo-robot, che gli dà un carattere che le persone sanno leggere.', n: 'FR4ME OS + HRI' },
-    { k: '09 · CONSEGNA', t: 'Esce da solo, dritto da te.', b: 'Collaudato, consegnato, al lavoro dove lavori tu.', n: '{place}' },
-    { k: '10 · SEMPRE CONNESSO', t: 'La consegna non è la fine.', b: 'Ogni robot resta connesso al nostro cloud. Riceve gli aggiornamenti a distanza, rimanda i suoi dati, e tutta la flotta si gestisce da un posto solo.', n: 'cloud · OTA · flotta' },
-    { k: '11 · IL PROSSIMO È IL TUO', t: 'D1N0, N3M0, S3M1. Il prossimo è il tuo.', b: 'Tre robot in lavorazione. Clicca su uno per leggere la sua storia. Il quarto piedistallo aspetta il tuo lavoro.', n: '', cta: 'Raccontaci il tuo lavoro' },
-  ],
-};
+/* le dodici battute. {part} = dipende dal mercato */
+const TEXT = byLang(l => Array.from({ length: LAST + 1 }, (_, i) => ({ k: CP.get(`beat.${i}.kicker`, l), t: CP.get(`beat.${i}.title`, l), b: CP.get(`beat.${i}.body`, l), n: '', cta: opt(`beat.${i}.cta`, l) })));
 
-/* ---------- schede dei robot (testi provvisori: da validare) ---------- */
-const ROBOTS = [
-  { id: 'd1n0', name: 'D1N0', images: [],
-    en: { tag: 'A companion for senior care', story: [['The job', 'In care homes, staff time is the scarcest resource. Someone has to keep residents company, remind, check in, and call a person when needed.'], ['The robot', 'A mobile companion with a character you can read: it speaks with sound, light and motion, so people understand it at a glance.'], ['Where it stands', 'Prototype phase. Pilot with a group of care homes planned for Q1 2027.']] },
-    it: { tag: "Un compagno per l'assistenza agli anziani", story: [['Il lavoro', 'Nelle RSA il tempo del personale è la risorsa più scarsa. Qualcuno deve fare compagnia, ricordare, controllare, e chiamare una persona quando serve.'], ['Il robot', 'Un compagno mobile con un carattere che si legge: parla con suoni, luce e movimento, e le persone lo capiscono al primo sguardo.'], ['A che punto è', 'Fase di prototipo. Pilota con un gruppo di RSA previsto per il Q1 2027.']] } },
-  { id: 'n3m0', name: 'N3M0', images: [],
-    en: { tag: 'Hands and eyes underwater', story: [['The job', 'Inspecting and handling things underwater is slow, expensive and risky for divers.'], ['The robot', 'A snake-like arm with thrusters, a gripper and a lidar. It reaches where people should not go.'], ['Where it stands', 'Design phase, with industrial and academic partners. Prototype planned for Q2 2027.']] },
-    it: { tag: "Mani e occhi sott'acqua", story: [['Il lavoro', "Ispezionare e manipolare sott'acqua è lento, costoso e rischioso per i sub."], ['Il robot', 'Un braccio snodato con propulsori, una pinza e un lidar. Arriva dove le persone non dovrebbero andare.'], ['A che punto è', "Fase di progetto, con partner industriali e accademici. Prototipo previsto per il Q2 2027."]] } },
-  { id: 's3m1', name: 'S3M1', images: [],
-    en: { tag: 'A semi-humanoid for research', story: [['The job', 'Research labs lose months building the robot before they can start the actual research.'], ['The robot', 'A semi-humanoid on wheels, built on FR4ME and released as open source.'], ['Where it stands', 'Design completed, commissioned by a private company. Prototype planned for Q1 2027.']] },
-    it: { tag: 'Un semi-umanoide per la ricerca', story: [['Il lavoro', 'I laboratori perdono mesi a costruire il robot prima di poter iniziare la ricerca vera.'], ['Il robot', 'Un semi-umanoide su ruote, costruito su FR4ME e rilasciato open source.'], ['A che punto è', "Progetto completato, commissionato da un'azienda privata. Prototipo previsto per il Q1 2027."]] } },
-  { id: 'yours', name: '?', images: null,
-    en: { tag: 'This pedestal is waiting for your job', story: [['The job', 'Tell us what slows you down: where, how often, what does not work today.'], ['The robot', 'We design it around that job, with our modular hardware and FR4ME.'], ['Next step', 'A conversation with people.']], cta: 'Tell us about your job' },
-    it: { tag: 'Questo piedistallo aspetta il tuo lavoro', story: [['Il lavoro', 'Raccontaci cosa ti rallenta: dove, quante volte, cosa non funziona oggi.'], ['Il robot', 'Lo progettiamo intorno a quel lavoro, con il nostro hardware modulare e FR4ME.'], ['Prossimo passo', 'Una conversazione con le persone.']], cta: 'Raccontaci il tuo lavoro' } },
-];
-const GALLERY = { en: ['sketch', 'design', 'photo'], it: ['schizzo', 'design', 'foto'] };
+/* le schede dei robot */
+const ROBOTS = [['d1n0', []], ['n3m0', []], ['s3m1', []], ['yours', null]]
+  .map(([id, images]) => ({ id, images, ...byLang(l => ({ name: CP.get(`robot.${id}.name`, l), tag: CP.get(`robot.${id}.tag`, l), story: pairs(`robot.${id}.story`, l), cta: opt(`robot.${id}.cta`, l) })) }));
+const GALLERY = byLang(l => three('robot.gallery', l));
 
-/* ---------- i popup di approfondimento (testi provvisori: da validare). Si aprono dai fumetti del cliente e dagli attuatori ---------- */
-const INFO = {
-  problem: { glyph: '!',
-    en: { k: 'WHAT WE ASK YOU · 1', t: 'The job that slows you down', s: [['The data', 'Which task it is, where it happens, how often, who does it today and what goes wrong when it fails.'], ['Why we need it', 'A robot built around a real task works. One built around a generic idea does not.']] },
-    it: { k: 'COSA TI CHIEDIAMO · 1', t: 'Il lavoro che ti rallenta', s: [['I dati', 'Quale compito è, dove si svolge, quante volte, chi lo fa oggi e cosa succede quando va storto.'], ['Perché ci servono', "Un robot costruito intorno a un compito vero funziona. Uno costruito intorno a un'idea generica no."]] } },
-  context: { glyph: '?',
-    en: { k: 'WHAT WE ASK YOU · 2', t: 'Everything around the job', s: [['The data', 'The space, the people nearby, the objects to handle, the systems the robot must talk to, the safety rules of your site.'], ['Why we need it', 'They decide the body: mobile, manipulator or both; how big, how strong, how careful.']] },
-    it: { k: 'COSA TI CHIEDIAMO · 2', t: 'Tutto ciò che sta intorno al lavoro', s: [['I dati', 'Lo spazio, le persone vicine, gli oggetti da maneggiare, i sistemi con cui il robot deve parlare, le regole di sicurezza del tuo sito.'], ['Perché ci servono', 'Decidono il corpo: mobile, manipolatore o tutti e due; quanto grande, quanto forte, quanto delicato.']] } },
-  cost: { glyph: '€',
-    en: { k: 'WHAT WE ASK YOU · 3', t: 'What the problem costs you today', s: [['The data', 'The exact cost of each pain point: hours lost, errors, downtime, orders you cannot take.'], ['Why we need it', 'With the real number we size the solution: a robot whose cost fits the problem, and a return on investment that makes sense.'], ['What you get back', 'A proposal that states what it costs and what it gives back.']] },
-    it: { k: 'COSA TI CHIEDIAMO · 3', t: 'Quanto ti costa oggi il problema', s: [['I dati', 'Il costo esatto di ogni punto dolente: ore perse, errori, fermi, ordini che non riesci a prendere.'], ['Perché ci servono', "Con il numero vero dimensioniamo la soluzione: un robot dal costo adeguato al problema, e un ritorno sull'investimento che ha senso."], ['Cosa ti torna', 'Una proposta che dice quanto costa e quanto rende.']] } },
-  hw: { glyph: '+', images: [], gallery: { en: ['actuators', 'boards', 'architecture'], it: ['attuatori', 'schede', 'architettura'] },
-    en: { k: 'FR4ME HW', t: 'One hardware family, many bodies', s: [['Actuators', 'A family of actuators in several sizes, from small joints to wheel drives. Every joint of a robot picks its own from the shelf.'], ['Electronics', 'Control and power electronics are modules too: the same boards drive different robots.'], ['One interface', 'Every module talks to FR4ME OS through the same hardware layer, so the software does not change when the body does.'], ['Why it matters', 'Nothing starts from scratch: a new robot is a new combination of parts that are already tested.']] },
-    it: { k: 'FR4ME HW', t: 'Una sola famiglia hardware, tanti corpi', s: [['Attuatori', 'Una famiglia di attuatori in più taglie, dai giunti piccoli alle ruote motrici. Ogni giunto del robot prende il suo dallo scaffale.'], ['Elettronica', "Anche l'elettronica di controllo e di potenza è a moduli: le stesse schede muovono robot diversi."], ['Una sola interfaccia', 'Ogni modulo parla con FR4ME OS attraverso lo stesso strato hardware: il software non cambia quando cambia il corpo.'], ['Perché conta', 'Niente parte da zero: un robot nuovo è una combinazione nuova di pezzi già collaudati.']] } },
-};
+/* i popup di approfondimento: si aprono dai fumetti del cliente, dagli attuatori e dall'etichetta di FR4ME OS */
+const INFO = Object.fromEntries([['problem', '!', 0], ['context', '?', 0], ['cost', '€', 0], ['os', '+', 1], ['hw', '+', 1]]
+  .map(([key, glyph, gal]) => [key, { glyph, ...(gal ? { images: [], gallery: byLang(l => three(`info.${key}.gallery`, l)) } : {}), ...byLang(l => ({ k: CP.get(`info.${key}.kicker`, l), t: CP.get(`info.${key}.title`, l), s: pairs(`info.${key}.s`, l) })) }]));
 
 
 /* ---------- renderer ---------- */
@@ -130,6 +68,7 @@ function start() {
   const post = Q.get('fx') === '0' ? null : makePost(renderer, { samples: small ? 0 : 4 });
   const scene = new THREE.Scene();
   const BG_DAY = new THREE.Color(0xdcd9d3), BG_DARK = new THREE.Color(0x27241f), bg = new THREE.Color();
+  const GROUND_GAIN = [1.41, 1.53, 1.71];       /* il piano prende la luce calda della scena e da solo esce beige scuro (circa 185,175,161): questi moltiplicatori lo riportano al chiaro neutro del fondo, in tutte le scene di giorno. Al buio non valgono */
   scene.fog = new THREE.Fog(0xd8d2c6, 48, 96);
   const camera = new THREE.PerspectiveCamera(20, 1, 3, 170);
   const CAM_DIR = new THREE.Vector3(1, 0.92, 1).normalize();
@@ -355,14 +294,15 @@ function start() {
     const e = document.createElement(click ? 'button' : 'span'); e.className = 'tag' + (cls ? ' ' + cls : ''); if (click) { e.type = 'button'; e.addEventListener('click', click); }
     tagsEl.appendChild(e); const t = { e, pos, on, text }; tags.push(t); return t;
   }
-  ROBOTS.slice(0, 3).forEach((r, i) => addTag(() => r.name, V(F.x + showX[i], 1.75, F.z), '', p => eseg(p, 10.6, 10.9), () => focus(i)));
-  addTag(l => (l === 'it' ? 'il tuo?' : 'yours?'), V(F.x + showX[3], 1.25, F.z), 'you', p => eseg(p, 10.75, 10.95), () => focus(3));
+  ROBOTS.slice(0, 3).forEach((r, i) => addTag(l => r[l].name, V(F.x + showX[i], 1.75, F.z), '', p => eseg(p, 10.6, 10.9), () => focus(i)));
+  addTag(l => CP.get('tag.yours', l), V(F.x + showX[3], 1.25, F.z), 'you', p => eseg(p, 10.75, 10.95), () => focus(3));
   // i fumetti sopra il cliente: il problema, il contesto, il costo. Ognuno apre il suo popup
   const bubbles = ['problem', 'context', 'cost'].map((key, n) => { const t = addTag(() => INFO[key].glyph, V(CLIENT_A.x, 1.5, 0), 'bubble', p => eseg(p, 0.25 + n * 0.16, 0.45 + n * 0.16) * (1 - eseg(p, 1.15, 1.5)), () => openInfo(key)); t.e.dataset.info = key; t.e.dataset.n = n; t.off = [0, 0]; return t; });       // tutti ancorati alla testa del cliente; l'arco si fa in pixel, così resta ordinato da ogni inquadratura
-  { const t = addTag(() => 'FR4ME HW  +', V(RACK.x, 1.12, RACK.z), '', p => eseg(p, 3.1, 3.3) * (1 - eseg(p, 5.05, 5.3)), () => openInfo('hw')); t.e.dataset.info = 'hw'; }
-  addTag(() => 'CLOUD', V(CLOUD_TOP.x, 3.75, CLOUD_TOP.z), 'soft', p => eseg(p, 9.35, 9.55) * (1 - eseg(p, 10.3, 10.6)));
-  const otaTag = addTag(() => 'OTA ↓', V(0, 0, 0), '', p => eseg(p, 9.6, 9.75) * (1 - eseg(p, 10.3, 10.6)));
-  addTag(l => (l === 'it' ? 'FLOTTA' : 'FLEET'), V(E.x + 2.2, 1.0, -6.7), 'soft', p => eseg(p, 9.85, 10) * (1 - eseg(p, 10.3, 10.6)));
+  { const t = addTag(l => CP.get('tag.hw', l), V(RACK.x, 1.12, RACK.z), '', p => eseg(p, 3.1, 3.3) * (1 - eseg(p, 5.05, 5.3)), () => openInfo('hw')); t.e.dataset.info = 'hw'; }
+  { const t = addTag(l => CP.get('tag.os', l), V(C_.x + 0.95, BENCH_Y + 1.5, 0.35), '', p => eseg(p, 7.62, 7.8) * (1 - eseg(p, 8.02, 8.2)), () => openInfo('os')); t.e.dataset.info = 'os'; }       /* accanto al robot, nel momento dell'anima */
+  addTag(l => CP.get('tag.cloud', l), V(CLOUD_TOP.x, 3.75, CLOUD_TOP.z), 'soft', p => eseg(p, 9.35, 9.55) * (1 - eseg(p, 10.3, 10.6)));
+  const otaTag = addTag(l => CP.get('tag.ota', l), V(0, 0, 0), '', p => eseg(p, 9.6, 9.75) * (1 - eseg(p, 10.3, 10.6)));
+  addTag(l => CP.get('tag.fleet', l), V(E.x + 2.2, 1.0, -6.7), 'soft', p => eseg(p, 9.85, 10) * (1 - eseg(p, 10.3, 10.6)));
 
   /* ---------- percorsi e camera: un fotogramma chiave per battuta ---------- */
   const mascotGo = path([[-0.55, 0, 0], [2.2, 0, 1.7], [B.x - 3.4, 0, 1.7], [B.x, 0, 0.5]]);
@@ -414,28 +354,35 @@ function start() {
   addEventListener('pointerdown', e => { if (!el.menu.hidden && !e.target.closest('#market-menu,#market-btn')) closeMenu(false); });
   addEventListener('resize', () => { if (!el.menu.hidden) placeMenu(); });
   addEventListener('scroll', () => closeMenu(false), { passive: true });
-  SECTIONS.forEach(([name, beat]) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.addEventListener('click', () => goTo(beat)); li.appendChild(b); el.sections.appendChild(li); });
+  { /* la casetta riporta alla primissima schermata, quella con il titolo; poi una barretta come quella dopo Deploy */
+    const li = document.createElement('li'), b = document.createElement('button'); li.className = 'home-li'; b.type = 'button'; b.className = 'home'; b.dataset.kAria = 'a11y.home'; b.setAttribute('aria-label', CP.get('a11y.home'));
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2M6 9.6V20h4.2v-5.4h3.6V20H18V9.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    b.addEventListener('click', () => { unfocus(); scrollTo({ top: 0, behavior: 'auto' }); el.sections.querySelectorAll('button.sec').forEach((x, i) => x.setAttribute('aria-current', String(i === 0))); const t = document.getElementById('intro-title'); if (t && typeof VT !== 'undefined') setTimeout(() => VT.play(t), 60); });
+    li.appendChild(b); el.sections.appendChild(li);
+    const sep = document.createElement('li'); sep.className = 'sep home-sep'; sep.setAttribute('aria-hidden', 'true'); el.sections.appendChild(sep); }
+  SECTIONS.forEach(([name, beat]) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'sec'; b.dataset.k = 'nav.' + name; b.textContent = CP.get('nav.' + name); b.addEventListener('click', () => goTo(beat)); li.appendChild(b); el.sections.appendChild(li); });
   /* dopo Deploy una barretta, poi le due voci della pagina classica in fondo */
   { const sep = document.createElement('li'); sep.className = 'sep'; sep.setAttribute('aria-hidden', 'true'); el.sections.appendChild(sep); }
-  const PAGES = [['about', 'About us', 'Chi siamo'], ['contact', 'Contacts', 'Contatti']].map(([id, en, it]) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.dataset.en = en; b.dataset.it = it; b.textContent = en;
-    b.addEventListener('click', () => { if (S.focus != null) unfocus(); scrollTo({ top: document.getElementById(id).getBoundingClientRect().top + scrollY - (id === 'about' ? 0 : 110), behavior: (reduce || !S.inPage) ? 'auto' : 'smooth' }); });       /* da dentro la storia si salta: scorrere dodici battute di corsa non serve a nessuno */ li.appendChild(b); el.sections.appendChild(li); return { id, b }; });
-  const pageLang = () => document.querySelectorAll('[data-en]').forEach(n => { n.textContent = n.dataset[S.lang] || n.dataset.en; });
-  const markPage = () => { const inPage = pageEl.getBoundingClientRect().top < innerHeight * 0.5, inContact = inPage && document.getElementById('contact').getBoundingClientRect().top < innerHeight * 0.6;
+  const PAGES = ['about', 'contact'].map(id => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.dataset.k = 'nav.' + id; b.textContent = CP.get('nav.' + id);
+    b.addEventListener('click', () => { if (S.focus != null) unfocus(); scrollTo({ top: document.getElementById(id === 'about' ? 'about-in' : id).getBoundingClientRect().top + scrollY - 150, behavior: (reduce || !S.inPage) ? 'auto' : 'smooth' }); });       /* da dentro la storia si salta: scorrere dodici battute di corsa non serve a nessuno */ li.appendChild(b); el.sections.appendChild(li); return { id, b }; });
+  const pageLang = () => CP.apply(document);       /* tutti i testi con data-k, nella lingua della pagina */
+  const markPage = () => { document.body.classList.toggle('leaving', pageEl.getBoundingClientRect().top < innerHeight - 6);       /* la pagina in fondo è trasparente: quando entra, le scritte del diorama si tolgono */
+    const inPage = pageEl.getBoundingClientRect().top < innerHeight * 0.5, inContact = inPage && document.getElementById('contact').getBoundingClientRect().top < innerHeight * 0.6;
     PAGES.forEach(p => p.b.setAttribute('aria-current', String(inPage && (p.id === 'contact') === inContact))); S.inPage = inPage;
-    if (inPage) [...el.sections.querySelectorAll('button')].slice(0, SECTIONS.length).forEach(b => b.setAttribute('aria-current', 'false')); else if (S.wasInPage) S.shown = -1;
+    if (inPage) [...el.sections.querySelectorAll('button.sec')].forEach(b => b.setAttribute('aria-current', 'false')); else if (S.wasInPage) S.shown = -1;
     S.wasInPage = inPage; };
   addEventListener('scroll', markPage, { passive: true });
-  { const f = $('#contact-form'), note = $('#form-note'); f.addEventListener('submit', e => { e.preventDefault(); note.textContent = !f.checkValidity() ? (S.lang === 'it' ? 'Mancano nome, email o messaggio.' : 'Name, email or message is missing.') : (S.lang === 'it' ? 'Prova: il modulo non è ancora collegato, non è stato inviato nulla.' : 'Preview: the form is not connected yet, nothing was sent.'); }); }
+  { const f = $('#contact-form'), note = $('#form-note'); f.addEventListener('submit', e => { e.preventDefault(); note.textContent = CP.get(f.checkValidity() ? 'form.preview' : 'form.missing', S.lang); }); }
   $('#wordmark').addEventListener('click', e => { e.preventDefault(); unfocus(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });       /* il logo riporta all'apertura */
   const tpl = s => (s || '').replace(/\{(\w+)\}/g, (_, k) => cur.mk[S.lang][k] || '');
   function fillText(k) {
     const x = TEXT[S.lang][k];
     el.kicker.textContent = x.k; el.title.textContent = x.t; el.body.textContent = tpl(x.b); el.note.textContent = tpl(x.n);
-    el.cta.hidden = !x.cta; if (x.cta) el.cta.textContent = x.cta;
+    el.cta.hidden = !x.cta; if (x.cta) { el.cta.textContent = x.cta; el.cta.href = 'mailto:' + EMAIL; }
     [...el.dots.querySelectorAll('button')].forEach((b, i) => b.setAttribute('aria-current', String(i === k)));
-    [...el.sections.querySelectorAll('button')].slice(0, SECTIONS.length).forEach((b, i) => b.setAttribute('aria-current', String(!S.inPage && i === Math.min(SECTIONS.length - 1, Math.floor(k / 3)))));
+    [...el.sections.querySelectorAll('button.sec')].forEach((b, i) => b.setAttribute('aria-current', String(!S.inPage && i === Math.min(SECTIONS.length - 1, Math.floor(k / 3)))));
     tags.forEach(t => { t.e.textContent = t.text(S.lang); if (t.e.dataset.info) t.e.setAttribute('aria-label', INFO[t.e.dataset.info][S.lang].t); });
-    el.mLabel.textContent = MK[S.market][S.lang].label; el.mBtn.setAttribute('aria-label', 'Scenario: ' + MK[S.market][S.lang].label);
+    el.mLabel.textContent = MK[S.market][S.lang].label; el.mBtn.setAttribute('aria-label', CP.get('a11y.scenario', S.lang) + ': ' + MK[S.market][S.lang].label);
     [...el.menu.querySelectorAll('button')].forEach(b => { b.textContent = MK[b.dataset.m][S.lang].label; b.setAttribute('aria-selected', String(b.dataset.m === S.market)); });
   }
   let swapTimer;
@@ -466,14 +413,14 @@ function start() {
   function setLayer(objs, n) { objs.forEach(o => o.traverse(x => x.layers.set(n))); }
   function fillPanel(i) {
     const r = ROBOTS[i], x = r[S.lang];
-    $('#panel-name').textContent = r.id === 'yours' ? (S.lang === 'it' ? 'IL TUO ROBOT' : 'YOUR ROBOT') : r.name;
+    $('#panel-name').textContent = x.name;
     $('#panel-tag').textContent = x.tag;
     const st = $('#panel-story'); st.textContent = '';
     x.story.forEach(([h, t]) => { const a = document.createElement('h3'); a.textContent = h; const b = document.createElement('p'); b.textContent = t; st.append(a, b); });
     const g = $('#panel-gallery'); g.textContent = ''; g.hidden = r.images === null;
     if (r.images !== null) {
       const list = r.images.length ? r.images : GALLERY[S.lang];
-      list.forEach(item => { const f = document.createElement('figure'); if (r.images.length) { f.className = 'has'; const im = document.createElement('img'); im.src = 'assets/robots/' + r.id + '/' + item; im.alt = r.name; f.appendChild(im); } else f.textContent = item; g.appendChild(f); });
+      list.forEach(item => { const f = document.createElement('figure'); if (r.images.length) { f.className = 'has'; const im = document.createElement('img'); im.src = 'assets/robots/' + r.id + '/' + item; im.alt = x.name; f.appendChild(im); } else f.textContent = item; g.appendChild(f); });
     }
     const c = $('#panel-cta'); c.hidden = !x.cta; if (x.cta) { c.textContent = x.cta; c.href = 'mailto:' + EMAIL; }
   }
@@ -519,9 +466,9 @@ function start() {
   canvas.addEventListener('click', e => { const h = hitAt(e); if (h) h.go(); else { unfocus(); closeInfo(); } });
 
   /* ---------- dimensioni ---------- */
-  let portrait = 1;
+  let portrait = 1; const SHIFT = 0.135;       // di quanto la scena sta a destra del centro, in larghezze di schermo
   function resize() {
-    const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); if (post) post.setSize(w, h); if (r2) r2.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    const w = innerWidth, h = innerHeight; S.redraw = true; renderer.setSize(w, h, false); if (post) post.setSize(w, h); if (r2) r2.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     portrait = w / h < 0.8 ? 1.9 : w / h < 1.25 ? 1.3 : 1; readScroll();
     S.bub = w < 760 ? 46 : Math.min(76, Math.max(48, h * 0.064)); tagsEl.style.setProperty('--bubble', S.bub + 'px');       // i fumetti crescono con lo schermo
   }
@@ -542,6 +489,7 @@ function start() {
     hemi.intensity = lerp(L.hemi, 0.09, f); key.intensity = lerp(L.key, 0.12, f); rim.intensity = lerp(L.rim, 0.06, f); S.env = scene.environmentIntensity = lerp(L.env, 0.07, f);
     spots.forEach(s => { s.intensity = lerp(0, 90, f); }); fill.intensity = f * 7; front.intensity = f * 9;
     bg.copy(BG_DAY).lerp(BG_DARK, f); renderer.setClearColor(bg); scene.fog.color.copy(bg); groundMat.color.copy(bg);
+    groundMat.color.r *= lerp(GROUND_GAIN[0], 1, f); groundMat.color.g *= lerp(GROUND_GAIN[1], 1, f); groundMat.color.b *= lerp(GROUND_GAIN[2], 1, f);
     document.body.classList.toggle('dark', f > 0.5);
 
     // --- quando si cambia mercato, cliente e ambiente "atterrano" ---
@@ -668,12 +616,15 @@ function start() {
     S.fk += ((S.focus != null ? 1 : 0) - S.fk) * (1 - Math.exp(-6 * dt)); if (reduce) S.fk = S.focus != null ? 1 : 0;
     if (S.fk > 0.002 && S.drawn != null) {                    // primo piano sul robot scelto, spostato a sinistra per fare posto alla scheda
       const e = ease(S.fk);
-      tmp.set(F.x + showX[S.drawn], 0.82, F.z).addScaledVector(CAM_RIGHT, portrait > 1.5 ? 0 : 1.05); if (portrait > 1.5) tmp.y -= 0.9;
+      tmp.set(F.x + showX[S.drawn], 0.82, F.z).addScaledVector(CAM_RIGHT, portrait > 1.5 ? 0 : 0.325 * portrait * camera.aspect); if (portrait > 1.5) tmp.y -= 0.9;       /* il robot sta al 36% della larghezza, la scheda parte dal centro: insieme sono in mezzo allo schermo */
       camT.lerp(tmp, e); dist = lerp(dist, 6.6 * portrait, e);
     } else if (S.drawn != null && S.focus == null) { setLayer(focusObjs[S.drawn], 0); S.drawn = null; focusCanvas.style.display = 'none'; }
     camera.position.copy(camT).addScaledVector(CAM_DIR, dist); camera.lookAt(camT);
     if (window.__introShift && S.pin == null) camera.position.y += window.__introShift * dist * 0.4208;
-    { const pt = pageEl.getBoundingClientRect().top; if (pt < innerHeight && S.pin == null && S.focus == null) camera.position.y -= (1 - Math.max(0, pt) / innerHeight) * dist * 0.4208; }       /* in fondo si continua a scendere: la camera va giù insieme alla tavola che sale, così il diorama esce in alto come un mondo solo */       /* l'apertura: si arriva dall'alto. La camera sta più su di tanti schermi quanti ne mancano, guardando nella stessa direzione */
+    { const pt = pageEl.getBoundingClientRect().top, k = (pt < innerHeight && S.pin == null && S.focus == null) ? 1 - Math.max(0, pt) / innerHeight : 0;
+      const sx = (portrait === 1 && innerWidth > 960 ? SHIFT : 0) * (1 - ease(S.fk));       /* su schermi larghi la scena sta un po' a destra, per lasciare a sinistra lo spazio a titolo e testo; con un robot in primo piano torna al centro */
+      if (k > 0 || sx > 0) camera.setViewOffset(innerWidth, innerHeight, -sx * innerWidth, k * innerHeight, innerWidth, innerHeight); else if (camera.view && camera.view.enabled) camera.clearViewOffset();
+      if (post) post.uniforms.centre.value.x = 0.5 + sx; }       /* in fondo si continua a scendere: l'inquadratura scivola giù di uno schermo insieme alla pagina che sale, così il diorama esce in alto alla velocità dello scorrimento e sotto resta il suo fondo, alla stessa distanza (stessa grana, stessa luce) */
     key.position.copy(camT).add(tmp.set(-17, 14.5, 9.5)); key.target.position.copy(camT); rim.position.copy(camT).add(tmp.set(10, 7, 13)); rim.target.position.copy(camT); camera.updateMatrixWorld();
     canvas.style.filter = S.fk > 0.01 ? `blur(${(S.fk * 7).toFixed(1)}px) brightness(${(1 - S.fk * 0.08).toFixed(2)})` : '';
 
@@ -685,7 +636,9 @@ function start() {
 
   function frame(now) {
     requestAnimationFrame(frame);
-    if (pageEl.getBoundingClientRect().top <= 0 || (window.__introCover && S.frames > 4 && S.pin == null)) { S.last = now; return; }       /* sotto l'apertura o la pagina classica la scena non si vede; i primi fotogrammi servono a preparare gli shader */
+    const under = pageEl.getBoundingClientRect().top <= 0;       /* in fondo la scena è uscita in alto e resta solo il fondo: si disegna finché non è fermo (colore di giorno compreso), poi quel fotogramma resta lì */
+    if ((under && S.frozen && !S.redraw) || (window.__introCover && S.frames > 4 && S.pin == null)) { S.last = now; return; }
+    S.frozen = under && Math.abs(S.p - S.target) < 0.004 && S.pin == null; S.redraw = false;       /* sotto l'apertura o la pagina classica la scena non si vede; i primi fotogrammi servono a preparare gli shader */
     S.frames = (S.frames || 0) + 1;                    /* la pagina classica copre tutta la scena: inutile disegnarla */
     const raw = (now - S.last) / 1000; S.last = now; const dt = Math.min(0.1, raw);
     if (S.focus == null) readScroll();
@@ -698,5 +651,5 @@ function start() {
   }
   requestAnimationFrame(frame);
   document.body.classList.add('ready');                                    /* la scena è pronta: l'apertura può lasciarla vedere */
-  window.__dio = { S, goTo, focus, unfocus, setMarket, openInfo, closeInfo, set: v => { S.pin = v; S.target = S.p = v; }, info: () => renderer.info.render, bundles, post, lights: { L, hemi, key, rim } };     // per le prove
+  window.__dio = { S, goTo, focus, unfocus, setMarket, openInfo, closeInfo, set: v => { S.pin = v; S.target = S.p = v; }, info: () => renderer.info.render, bundles, post, lights: { L, hemi, key, rim }, renderer, scene, camera };     // per le prove
 }

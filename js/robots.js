@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { C, M, at, grp, box, rbox, cyl, sph, torus, lathe, bar, bake } from './kit.js?v=83';
-import { pawnBase } from './pawns.js?v=83';
+import { C, M, at, grp, box, rbox, cyl, sph, torus, lathe, bar, bake } from './kit.js?v=95';
+import { pawnBase } from './pawns.js?v=95';
 
 /* ============================================================
    I robot, a dettaglio medio. Guardano verso +z.

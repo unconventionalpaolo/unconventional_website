@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { C, M, at, grp, box, rbox, cyl, sph, dome, cap, torus, lathe, bar, bake } from './kit.js?v=83';
+import { C, M, at, grp, box, rbox, cyl, sph, dome, cap, torus, lathe, bar, bake } from './kit.js?v=95';
 
 /* ============================================================
    Pedine: statuette ferme, senza volto, ognuna sulla sua basetta tonda.
@@ -180,10 +180,15 @@ export function makeFairy() {
 }
 
 /* ---------- la nuvola: anche lei una pedina, su asta trasparente ---------- */
+/* la nuvola del cloud: una di quelle di carta dell'apertura (disegnata a matita e ritagliata), in piedi su un'asta trasparente con la sua basetta.
+   Sono due sagome una dietro l'altra, come nel banco di nuvole; guardano la camera */
 export function makeCloud() {
-  const puff = (r, x, y, z) => at(sph(r, C.pWhite), x, 3.0 + y, z);
-  const g = grp(pawnBase(0.3), at(cyl(0.018, 0.018, 2.72, C.rod, 10), 0, 1.42, 0),
-    puff(0.42, 0, 0.02, 0), puff(0.33, -0.44, -0.07, 0.03), puff(0.35, 0.44, -0.06, -0.02), puff(0.28, 0.18, 0.28, 0.02), puff(0.25, -0.2, 0.22, -0.03), puff(0.22, -0.7, -0.14, 0), puff(0.22, 0.72, -0.13, 0),
-    at(rbox(1.5, 0.2, 0.5, C.pWhite, 0.09), 0, 2.78, 0));
+  const g = grp(pawnBase(0.3), at(cyl(0.018, 0.018, 2.72, C.rod, 10), 0, 1.42, 0));
+  const sheet = (file, w, ratio, x, y, back, flip) => {
+    const tex = new THREE.TextureLoader().load('assets/img/nuvole/' + file); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / ratio), new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide }));
+    m.rotation.y = Math.PI / 4; m.position.set(x - back * 0.7071, y, -x * 0 - back * 0.7071); if (flip) m.scale.x = -1; m.castShadow = true; return m;
+  };
+  g.add(sheet('n3.webp', 1.25, 653 / 472, 0.42, 3.28, 0.16, true), sheet('n2.webp', 1.75, 890 / 726, 0, 3.0, 0, false));
   return g;
 }

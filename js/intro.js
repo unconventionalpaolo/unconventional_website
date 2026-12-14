@@ -1,3 +1,61 @@
+/* I titoli che si costruiscono (classe "vt"): quello d'apertura e quelli delle sezioni in fondo. Ogni pezzo si compone come in un
+   programma di disegno vettoriale, e il modo dice la parola. I testi stanno in copy.md ("[build] We build [draw] custom"): copy.js li mette in
+   data-t-en / data-t-it, dove i pezzi sono separati da ";" e ognuno è "modo:parole":
+     build = le lettere arrivano smontate, in contorno, e si assemblano          draw  = il contorno si traccia e sotto compare la quota, come in un disegno su misura
+     scale = la parola nasce piccola dentro il riquadro di selezione e si ingrandisce, con la percentuale che sale
+     joint = ruota in posizione attorno a un giunto, come il segmento di un braccio          click = un cursore arriva, clicca, e la parola si riempie: a richiesta
+     plain = solo contorno e riempimento.   Un "!" dopo il modo mette il pezzo in arancione.
+   data-t-delay e data-t-step (secondi) dicono quando parte il primo pezzo e ogni quanto il successivo. compose() prepara, play() fa partire. */
+const VT = (() => {
+  const NS = 'http://www.w3.org/2000/svg', el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+  const lang = () => document.documentElement.lang === 'it' ? 'it' : 'en';
+  function compose(title) {
+    const st = title._vt || (title._vt = { timers: [], counters: [], played: false });
+    st.timers.forEach(clearTimeout); st.timers = []; st.counters = [];
+    const d0 = parseFloat(title.dataset.tDelay || 0.15), step = parseFloat(title.dataset.tStep || 0.46);
+    const spec = (title.dataset[lang() === 'it' ? 'tIt' : 'tEn'] || '').split(';').map(p => { const k = p.indexOf(':'); return [p.slice(0, k).trim(), p.slice(k + 1).trim()]; });
+    title.textContent = ''; title.setAttribute('aria-label', spec.map(p => p[1]).join(' '));
+    spec.forEach(([kind0, words], n) => {
+      const hot = kind0.endsWith('!'), kind = kind0.replace('!', ''), d = d0 + n * step;
+      const u = el('span', 'u k-' + kind + (hot ? ' accent' : '')), rig = el('span', 'rig'), fill = el('span', 'fill'); u.style.setProperty('--d', d + 's'); u.setAttribute('aria-hidden', 'true');
+      if (kind === 'build') {                                     // lettere smontate: ognuna parte da un punto suo, storta, e va al suo posto
+        [...words].forEach((ch, i) => { if (ch === ' ') { fill.appendChild(document.createTextNode(' ')); return; }
+          const l = el('span', 'l', ch), a = i * 2.4 + n; l.style.setProperty('--i', i); l.style.setProperty('--x', (Math.sin(a) * 0.55).toFixed(2) + 'em'); l.style.setProperty('--y', (Math.cos(a * 1.7) * 0.5 - 0.15).toFixed(2) + 'em'); l.style.setProperty('--r', (Math.sin(a * 2.3) * 24).toFixed(0) + 'deg'); fill.appendChild(l); });
+        rig.appendChild(fill);
+      } else {
+        fill.textContent = words; rig.appendChild(fill);
+        const svg = document.createElementNS(NS, 'svg'), tx = document.createElementNS(NS, 'text'); svg.setAttribute('class', 'ol'); tx.textContent = words; tx.setAttribute('x', '0'); svg.appendChild(tx); rig.appendChild(svg);
+        if (kind === 'scale') { const box = el('span', 'box'); for (let i = 0; i < 4; i++) box.appendChild(el('i')); const lab = el('b', 'lab', '40%'); box.appendChild(lab); rig.appendChild(box); st.counters.push([lab, d]); }
+        if (kind === 'draw') { const dim = el('span', 'dim'); dim.appendChild(el('b', 'lab', '')); rig.appendChild(dim); }
+        if (kind === 'joint') rig.appendChild(el('span', 'joint'));
+        if (kind === 'click') { rig.appendChild(el('span', 'ring')); const c = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); c.setAttribute('class', 'cursor'); c.setAttribute('viewBox', '0 0 24 24'); p.setAttribute('d', 'M4 2 L4 19 L8.6 14.9 L11.6 21.6 L14.4 20.3 L11.4 13.8 L17.6 13.4 Z'); c.appendChild(p); rig.appendChild(c); }
+      }
+      u.appendChild(rig); title.appendChild(u); title.appendChild(document.createTextNode(' '));
+    });
+    fit(title);
+  }
+  /* la linea di base del testo SVG va messa dove sta quella del testo vero: si misura con una sonda. La quota prende la larghezza vera della parola */
+  function fit(title) {
+    title.querySelectorAll('.rig').forEach(rig => {
+      const svg = rig.querySelector('svg.ol'); if (!svg) return;
+      const probe = el('span'); probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; const fill = rig.querySelector('.fill'); fill.appendChild(probe);
+      const r = rig.getBoundingClientRect(), b = probe.getBoundingClientRect(); fill.removeChild(probe); svg.querySelector('text').setAttribute('y', (b.top - r.top).toFixed(1));
+      const lab = rig.querySelector('.dim .lab'); if (lab) lab.textContent = Math.round(r.width) + ' × ' + Math.round(r.height);
+    });
+  }
+  function play(title) {
+    const st = title._vt; if (!st) return; st.played = true;
+    title.classList.remove('on'); void title.offsetWidth; title.classList.add('on');                   // l'animazione riparte da capo
+    st.timers.forEach(clearTimeout); st.timers = [];
+    st.counters.forEach(([lab, d]) => { const t0 = d * 1000 + 120, dur = 900; for (let k = 0; k <= 12; k++) st.timers.push(setTimeout(() => { const e = k / 12, s = 1 - Math.pow(1 - e, 3); lab.textContent = Math.round(40 + 60 * s) + '%'; }, t0 + dur * k / 12)); });
+  }
+  const all = () => [...document.querySelectorAll('.vt')];
+  const refresh = title => { const was = title._vt && title._vt.played; compose(title); if (was) play(title); };      // testo o misure cambiati: chi era già partito riparte
+  addEventListener('resize', () => all().forEach(fit));
+  new MutationObserver(() => all().forEach(refresh)).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  return { compose, fit, play, refresh, all };
+})();
+
 /* L'apertura, prima del diorama. È un unico mondo in verticale: in alto il cielo con il titolo, sotto un banco di nuvole di carta
    (disegnate a matita e ritagliate, sovrapposte su quattro file per dare profondità), sotto ancora il diorama.
    Scorrendo si scende: il titolo esce in alto, il banco di nuvole attraversa lo schermo, e da sotto sale la scena 3D,
@@ -9,50 +67,10 @@
   const skyEl = intro.querySelector('.intro-sky'), title = document.getElementById('intro-title'), cue = document.getElementById('intro-cue'), cueText = document.getElementById('cue-text'), bank = document.getElementById('intro-clouds');
   const lang = () => document.documentElement.lang === 'it' ? 'it' : 'en';
 
-  /* ---------- il titolo: ogni pezzo si costruisce come in un programma di disegno vettoriale, e il modo dice la parola.
-     Nel testo (data-t-en / data-t-it) i pezzi sono separati da ";" e ognuno è "modo:parole":
-       build = le lettere arrivano smontate, in contorno, e si assemblano          draw  = il contorno si traccia e sotto compare la quota, come in un disegno su misura
-       scale = la parola nasce piccola dentro il riquadro di selezione e si ingrandisce, con la percentuale che sale
-       joint = ruota in posizione attorno a un giunto, come il segmento di un braccio          click = un cursore arriva, clicca, e la parola si riempie: a richiesta
-       plain = solo contorno e riempimento.   Un "!" dopo il modo mette il pezzo in arancione ---------- */
-  const NS = 'http://www.w3.org/2000/svg', el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
-  let timers = [];
-  function setTitle() {
-    const spec = title.dataset[lang() === 'it' ? 'tIt' : 'tEn'].split(';').map(p => { const k = p.indexOf(':'); return [p.slice(0, k).trim(), p.slice(k + 1).trim()]; });
-    timers.forEach(clearTimeout); timers = []; title.textContent = ''; title.setAttribute('aria-label', spec.map(p => p[1]).join(' '));
-    spec.forEach(([kind0, words], n) => {
-      const hot = kind0.endsWith('!'), kind = kind0.replace('!', ''), d = 0.15 + n * 0.46;
-      const u = el('span', 'u k-' + kind + (hot ? ' accent' : '')), rig = el('span', 'rig'), fill = el('span', 'fill'); u.style.setProperty('--d', d + 's'); u.setAttribute('aria-hidden', 'true');
-      if (kind === 'build') {                                     // lettere smontate: ognuna parte da un punto suo, storta, e va al suo posto
-        [...words].forEach((ch, i) => { if (ch === ' ') { fill.appendChild(document.createTextNode(' ')); return; }
-          const l = el('span', 'l', ch), a = i * 2.4 + n; l.style.setProperty('--i', i); l.style.setProperty('--x', (Math.sin(a) * 0.55).toFixed(2) + 'em'); l.style.setProperty('--y', (Math.cos(a * 1.7) * 0.5 - 0.15).toFixed(2) + 'em'); l.style.setProperty('--r', (Math.sin(a * 2.3) * 24).toFixed(0) + 'deg'); fill.appendChild(l); });
-        rig.appendChild(fill);
-      } else {
-        fill.textContent = words; rig.appendChild(fill);
-        const svg = document.createElementNS(NS, 'svg'), tx = document.createElementNS(NS, 'text'); svg.setAttribute('class', 'ol'); tx.textContent = words; tx.setAttribute('x', '0'); svg.appendChild(tx); rig.appendChild(svg);
-        if (kind === 'scale') { const box = el('span', 'box'); for (let i = 0; i < 4; i++) box.appendChild(el('i')); const lab = el('b', 'lab', '40%'); box.appendChild(lab); rig.appendChild(box);
-          const t0 = d * 1000 + 120, dur = 900; for (let k = 0; k <= 12; k++) timers.push(setTimeout(() => { const e = k / 12, s = 1 - Math.pow(1 - e, 3); lab.textContent = Math.round(40 + 60 * s) + '%'; }, t0 + dur * k / 12)); }
-        if (kind === 'draw') { const dim = el('span', 'dim'); dim.appendChild(el('b', 'lab', '')); rig.appendChild(dim); }
-        if (kind === 'joint') rig.appendChild(el('span', 'joint'));
-        if (kind === 'click') { rig.appendChild(el('span', 'ring')); const c = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); c.setAttribute('class', 'cursor'); c.setAttribute('viewBox', '0 0 24 24'); p.setAttribute('d', 'M4 2 L4 19 L8.6 14.9 L11.6 21.6 L14.4 20.3 L11.4 13.8 L17.6 13.4 Z'); c.appendChild(p); rig.appendChild(c); }
-      }
-      u.appendChild(rig); title.appendChild(u); title.appendChild(document.createTextNode(' '));
-    });
-    fit();
-  }
-  /* la linea di base del testo SVG va messa dove sta quella del testo vero: si misura con una sonda. La quota prende la larghezza vera della parola */
-  function fit() {
-    title.querySelectorAll('.rig').forEach(rig => {
-      const svg = rig.querySelector('svg.ol'); if (!svg) return;
-      const probe = el('span'); probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; const fill = rig.querySelector('.fill'); fill.appendChild(probe);
-      const r = rig.getBoundingClientRect(), b = probe.getBoundingClientRect(); fill.removeChild(probe); svg.querySelector('text').setAttribute('y', (b.top - r.top).toFixed(1));
-      const lab = rig.querySelector('.dim .lab'); if (lab) lab.textContent = Math.round(r.width) + ' × ' + Math.round(r.height);
-    });
-  }
-  setTitle();
-  (document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1400))]) : Promise.resolve()).then(() => { setTitle(); requestAnimationFrame(() => intro.classList.add('on')); });
-  addEventListener('resize', fit);
-  new MutationObserver(() => { setTitle(); setCue(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  /* ---------- il titolo: si costruisce pezzo per pezzo (VT, qui sopra) appena i caratteri sono pronti ---------- */
+  COPY.ready.then(() => { VT.compose(title); setCue();       /* i testi arrivano da copy.md: si aspetta che siano letti */
+    (document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1400))]) : Promise.resolve()).then(() => { VT.all().forEach(VT.refresh); requestAnimationFrame(() => { intro.classList.add('on'); VT.play(title); }); }); });
+  new MutationObserver(() => setCue()).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
   /* ---------- il banco di nuvole: uno strato orizzontale largo quanto lo schermo, su quattro file sovrapposte.
      i = quale disegno, x = centro in % della larghezza, w = larghezza, y = quota rispetto al centro del banco (positivo = più in basso).
@@ -78,7 +96,7 @@
   const cl = v => Math.min(1, Math.max(0, v));
   const settle = x => x >= 0.25 ? x - 0.125 : x * x / 0.5;       // la camera scende alla velocità delle nuvole e frena solo all'ultimo
   let shown = true, lastT = -1, lastReady = null, lastW = 0, U = 14;
-  function setCue() { const ready = document.body.classList.contains('ready'), it = lang() === 'it'; cueText.textContent = ready ? (it ? 'Scorri' : 'Scroll') : (it ? 'Carico il laboratorio' : 'Loading the workshop'); cue.classList.toggle('wait', !ready); }
+  function setCue() { const ready = document.body.classList.contains('ready'); if (COPY.has('intro.scroll')) cueText.textContent = COPY.get(ready ? 'intro.scroll' : 'intro.loading', lang()); cue.classList.toggle('wait', !ready); }
   function size() { U = Math.max(innerWidth / 100, 5.2); CL.forEach(c => { c.el.style.width = (c.w * U).toFixed(1) + 'px'; }); lastW = innerWidth; }
   function update() {
     const pinned = window.__dio && window.__dio.S && window.__dio.S.pin != null;                     // nelle prove a scena fissa l'apertura si toglie di mezzo
@@ -102,24 +120,12 @@
   setInterval(update, 400);                                      // per accorgersi delle prove a scena fissa (window.__dio.set)
 })();
 
-/* La tavola sotto il diorama. In cima c'è un solo strappo: il foglio del diorama è strappato e sotto si vede la tavola.
-   La linea dello strappo si disegna qui, larga quanto lo schermo: ritaglia il fondo della tavola e fa da bordo sfibrato al foglio di sopra.
-   Poi ogni blocco della tavola si disegna quando arriva sullo schermo, e il cartiglio prende la data di oggi. */
+/* Sotto il diorama si continua a scendere sullo stesso fondo: chi siamo, il team, i contatti.
+   Ogni pezzo compare quando arriva sullo schermo: i titoli si costruiscono come quello d'apertura (VT), i testi con una passata, le schede con un piccolo salto. */
 (() => {
-  const page = document.getElementById('about'), bg = document.getElementById('sheet-bg'), tear = document.getElementById('tear'), rim = document.getElementById('tear-rim'); if (!page) return;
-  function build() {
-    if (!bg || !tear || !rim) return;
-    const W = page.clientWidth, step = 4, n = Math.ceil(W / step) + 1; let seed = 20261213; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;      // sempre lo stesso strappo
-    const wave = (period, amp) => { const v = Array.from({ length: Math.ceil(n * step / period) + 3 }, () => r() * 2 - 1); return i => { const x = i * step / period, a = Math.floor(x), f = x - a, u = f * f * (3 - 2 * f); return (v[a] * (1 - u) + v[a + 1] * u) * amp; }; };
-    const big = wave(300, 15), mid = wave(64, 6.5), fine = wave(15, 2.8), thick = wave(80, 3.2), L = [], R = [];
-    for (let i = 0; i < n; i++) { const x = Math.min(W, i * step), y = 50 + big(i) + mid(i) + fine(i) + (r() * 2 - 1) * 1.4; L.push([x, y]); R.push([x, y - (5 + thick(i) + r() * 3.4)]); }      // L = la linea dello strappo; R = dove finisce, più su, la carta sfibrata
-    const pt = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
-    bg.style.clipPath = 'polygon(' + L.map(p => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',') + ',100% 100%,0 100%)';
-    tear.setAttribute('viewBox', '0 0 ' + W + ' 96'); rim.setAttribute('d', 'M' + L.map(pt).join('L') + 'L' + R.slice().reverse().map(pt).join('L') + 'Z');
-  }
-  let lastW = 0; const rebuild = () => { if (page.clientWidth !== lastW) { lastW = page.clientWidth; build(); } };
-  addEventListener('resize', rebuild); rebuild();
-  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.14 }) : null;
-  page.querySelectorAll('.rv').forEach(b => io ? io.observe(b) : b.classList.add('in'));
-  const date = document.getElementById('c-date'); if (date) { const d = new Date(), p = n => String(n).padStart(2, '0'); date.textContent = p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear(); }
+  const page = document.getElementById('about'); if (!page) return;
+  COPY.ready.then(() => VT.all().forEach(t => { if (!t._vt) VT.compose(t); }));
+  const show = e => { e.classList.add('in'); if (e.classList.contains('vt')) COPY.ready.then(() => { if (!e._vt) VT.compose(e); VT.play(e); }); };
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }), { threshold: 0.2, rootMargin: '0px 0px -7% 0px' }) : null;
+  page.querySelectorAll('.vt, .tx, .pop, .page-kicker').forEach(b => io ? io.observe(b) : show(b));
 })();
