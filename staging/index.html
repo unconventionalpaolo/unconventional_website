@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unconventional Minds — Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@700&family=Inter:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;display:grid;place-items:center;padding:24px;background:#d3d0ca;color:#151515;font:400 16px/1.5 Inter,system-ui,sans-serif}
+main{width:min(100%,420px);padding:34px 32px 30px;border-radius:26px;background:rgba(255,255,255,.5);box-shadow:0 24px 60px rgba(21,21,21,.12)}
+.k{margin:0 0 10px;font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#EC5E28}
+h1{margin:0 0 10px;font:700 34px/1.08 "Funnel Display",system-ui,sans-serif}
+p{margin:0 0 22px;color:#4b4945}
+label{display:block;margin:0 0 6px;font-weight:500;font-size:14px}
+input{width:100%;padding:13px 14px;border:1px solid rgba(21,21,21,.22);border-radius:12px;background:rgba(255,255,255,.7);font:inherit;color:inherit}
+input:focus-visible,button:focus-visible{outline:2px solid #EC5E28;outline-offset:2px}
+button{width:100%;margin-top:12px;padding:13px 16px;border:0;border-radius:999px;background:#EC5E28;color:#fff;font:600 16px/1 Inter,system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.6;cursor:progress}
+#msg{min-height:22px;margin:12px 0 0;font-size:14px;color:#a1310b}
+</style>
+</head>
+<body>
+<main>
+  <p class="k">Unconventional Minds</p>
+  <h1>Private preview</h1>
+  <p>This is a preview of our new website. Enter the password you were given.<br>Anteprima riservata del nuovo sito: inserisci la password che hai ricevuto.</p>
+  <form id="f">
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" autofocus required>
+    <button type="submit">Enter</button>
+    <p id="msg" role="alert"></p>
+  </form>
+</main>
+<script>
+const f = document.getElementById('f'), pw = document.getElementById('pw'), msg = document.getElementById('msg'), btn = f.querySelector('button');
+f.addEventListener('submit', async e => {
+  e.preventDefault(); msg.textContent = ''; btn.disabled = true;
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw.value.trim()));
+    const dir = './' + [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 20) + '/';
+    const r = await fetch(dir + 'index.html', { method: 'HEAD', cache: 'no-store' });
+    if (r.ok) { location.href = dir; return; }
+  } catch (err) {}
+  btn.disabled = false; msg.textContent = 'Wrong password. · Password errata.'; pw.select();
+});
+</script>
+</body>
+</html>
