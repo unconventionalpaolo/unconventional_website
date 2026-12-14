@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unconventional Minds — Scalable custom robotics</title>
+<meta name="description" content="We design, build and deliver purpose-built robots. Scroll to see how.">
+<!-- icona del sito e anteprima dei link condivisi. In pubblicazione titolo e descrizione vengono riscritti da copy.md (tools/pubblica.py) -->
+<link rel="icon" type="image/png" sizes="96x96" href="assets/img/favicon/favicon-96x96.png">
+<link rel="shortcut icon" href="assets/img/favicon/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicon/apple-touch-icon.png">
+<link rel="manifest" href="assets/img/favicon/site.webmanifest">
+<meta name="theme-color" content="#d3d0ca">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Unconventional Minds">
+<meta property="og:url" content="https://www.unconventionalminds.it/">
+<meta property="og:title" content="Unconventional Minds — Scalable custom robotics">
+<meta property="og:description" content="We design, build and deliver purpose-built robots. Scroll to see how.">
+<meta property="og:image" content="https://www.unconventionalminds.it/assets/img/social-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- titoli: Funnel Display in grassetto. Testi: Inter. Per ora dai server di Google; per il sito pubblico vanno ospitati in proprio -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/diorama.css?v=101">
+<script type="importmap">
+{ "imports": { "three": "./js/vendor/three.module.js" } }
+</script>
+</head>
+<body>
+
+<!-- l'apertura: il cielo con il titolo e, sotto, il banco di nuvole di carta. Scorrendo si scende fino al diorama -->
+<div class="intro" id="intro">
+  <div class="intro-sky"></div>
+  <div class="intro-clouds" id="intro-clouds" aria-hidden="true"></div>
+  <p class="intro-title vt" id="intro-title" role="heading" aria-level="1" data-kt="intro.title"></p>
+  <p class="intro-cue wait" id="intro-cue"><span id="cue-text"></span><span class="cue-line" aria-hidden="true"></span></p>
+</div>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<!-- il robot in primo piano, nitido, sopra la scena sfocata -->
+<canvas id="focus" aria-hidden="true"></canvas>
+
+<!-- barra di navigazione: un rettangolo stondato di vetro satinato, centrato e di larghezza fissa. Logo a sinistra, sezioni del sito al centro, scenario e lingua a destra -->
+<nav class="navbar glass" aria-label="Main" data-k-aria="a11y.nav">
+  <a class="wordmark" id="wordmark" href="#top" aria-label="Unconventional Minds, back to the start" data-k-aria="a11y.logo"><img class="wm-full" src="assets/img/logo_white.png" alt="Unconventional Minds" height="32"><img class="wm-short" src="assets/img/logo_symbol_white.png" alt="Unconventional Minds" height="30"></a>
+  <ol class="sections" id="sections"></ol>
+  <div class="nav-right">
+  <!-- lo scenario: cambia il cliente, l'ambiente e il robot -->
+  <button type="button" class="dropdown" id="market-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="market-menu" aria-label="Scenario"><span id="market-label"></span></button>
+  <div class="lang" role="group" aria-label="Language" data-k-aria="a11y.language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button><span aria-hidden="true">/</span><button type="button" data-lang="it" aria-pressed="false">IT</button>
+  </div>
+  </div>
+</nav>
+
+<!-- le voci del menu dello scenario: fuori dalla barra, così il vetro satinato sfoca la scena che ha dietro -->
+<ul class="menu glass" id="market-menu" role="listbox" aria-label="Scenario" data-k-aria="a11y.scenario" hidden></ul>
+
+<!-- le dodici battute, sul bordo destro -->
+<ol class="dots glass" id="dots" aria-label="Progress"></ol>
+
+<!-- la narrazione: titolo e testo dentro un riquadro di vetro satinato, più coprente della barra perché il testo si legga sopra la scena.
+     Su schermi larghi è un riquadro solo, a sinistra a metà altezza; su quelli stretti sono due, titolo in alto e testo in basso -->
+<div class="caption glass">
+<header class="corner tl" aria-live="polite">
+  <p class="kicker" id="kicker"></p>
+  <h1 id="title"></h1>
+</header>
+
+<section class="corner bl" aria-live="polite">
+  <p id="body"></p>
+</section>
+</div>
+
+<aside class="corner br">
+  <p id="note"></p>
+  <a id="cta" class="cta" href="#contact" hidden></a>
+</aside>
+
+<!-- etichette che seguono gli oggetti 3D; quelle dei robot sono pulsanti -->
+<div id="tags"></div>
+
+<!-- la scheda del robot scelto -->
+<div id="lightbox" class="lightbox" hidden><button class="panel-close" type="button" aria-label="Close" data-k-aria="a11y.close">×</button><img id="lightbox-img" alt=""></div>
+<aside id="panel" class="panel glass" aria-live="polite" hidden>
+  <button id="panel-close" class="panel-close" type="button" aria-label="Close" data-k-aria="a11y.close">×</button>
+  <div class="panel-scroll">
+    <p class="kicker" id="panel-name"></p>
+    <h2 id="panel-tag"></h2>
+    <div id="panel-story"></div>
+    <div id="panel-gallery" class="gallery"></div>
+    <a id="panel-cta" class="cta" href="#contact" hidden></a>
+  </div>
+</aside>
+
+
+<!-- lo spazio di scorrimento dell'apertura, poi la pista della storia: danno l'altezza alla pagina -->
+<div class="intro-space" id="intro-space"></div>
+<main id="track" class="track">
+  <noscript><p class="noscript">This page needs JavaScript and WebGL to show the 3D story.</p></noscript>
+</main>
+
+<!-- sotto il diorama si continua a scendere sullo stesso fondo (la scena 3D resta dietro, vuota): chi siamo, il team, i contatti.
+     I titoli (classe vt) si costruiscono come quello d'apertura; i testi (tx) compaiono con una passata, le schede (pop) con un piccolo salto -->
+<section class="page" id="about" aria-labelledby="about-h">
+  <div class="page-in" id="about-in">
+    <p class="page-kicker"><b>01</b><span data-k="about.kicker"></span></p>
+    <h2 class="vt" id="about-h" data-t-step="0.3" data-t-delay="0.05" data-kt="about.title"></h2>
+    <div class="page-cols">
+      <p class="tx" data-k="about.p1"></p>
+      <p class="tx" data-k="about.p2"></p>
+    </div>
+    <!-- la nostra storia: linea piena fin qui, tratteggiata per quello che viene -->
+    <ol class="timeline" aria-label="Timeline" data-k-aria="a11y.timeline">
+      <li class="pop"><b data-k="timeline.1.date"></b><span data-k="timeline.1.text"></span></li>
+      <li class="pop"><b data-k="timeline.2.date"></b><span data-k="timeline.2.text"></span></li>
+      <li class="pop"><b data-k="timeline.3.date"></b><span data-k="timeline.3.text"></span></li>
+      <li class="pop"><b data-k="timeline.4.date"></b><span data-k="timeline.4.text"></span></li>
+      <li class="pop"><b data-k="timeline.5.date"></b><span data-k="timeline.5.text"></span></li>
+      <li class="pop now"><b data-k="timeline.6.date"></b><span data-k="timeline.6.text"></span></li>
+      <li class="pop future"><b data-k="timeline.7.date"></b><span data-k="timeline.7.text"></span></li>
+      <li class="pop future"><b data-k="timeline.8.date"></b><span data-k="timeline.8.text"></span></li>
+    </ol>
+  </div>
+
+  <div class="page-in" id="team">
+    <p class="page-kicker"><b>02</b><span data-k="team.kicker"></span></p>
+    <h2 class="vt" data-t-step="0.3" data-t-delay="0.05" data-kt="team.title"></h2>
+    <ul class="team">
+      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/paolo.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.1.name"></h3><p class="role" data-k="team.1.role"></p><p data-k="team.1.bio"></p></div></li>
+      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/marco.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.2.name"></h3><p class="role" data-k="team.2.role"></p><p data-k="team.2.bio"></p></div></li>
+      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/francesco_b.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.3.name"></h3><p class="role" data-k="team.3.role"></p><p data-k="team.3.bio"></p></div></li>
+      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/francesco_l.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.4.name"></h3><p class="role" data-k="team.4.role"></p><p data-k="team.4.bio"></p></div></li>
+      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/romina.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.5.name"></h3><p class="role" data-k="team.5.role"></p><p data-k="team.5.bio"></p></div></li>
+      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/giovanni.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.6.name"></h3><p class="role" data-k="team.6.role"></p><p data-k="team.6.bio"></p></div></li>
+      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/samuele.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.7.name"></h3><p class="role" data-k="team.7.role"></p><p data-k="team.7.bio"></p></div></li>
+    </ul>
+  </div>
+
+  <div class="page-in contact-grid" id="contact">
+    <div>
+      <p class="page-kicker"><b>03</b><span data-k="contact.kicker"></span></p>
+      <h2 class="vt" data-t-step="0.3" data-t-delay="0.05" data-kt="contact.title"></h2>
+      <p class="tx lead" data-k="contact.lead"></p>
+    </div>
+    <form class="contact glass pop" id="contact-form" novalidate>
+      <label><span data-k="form.name"></span><input name="name" type="text" autocomplete="name" required></label>
+      <label><span data-k="form.company"></span><input name="company" type="text" autocomplete="organization"></label>
+      <label><span data-k="form.email"></span><input name="email" type="email" autocomplete="email" required></label>
+      <label><span data-k="form.who"></span><select name="who"><option value="company" data-k="form.who.company"></option><option value="investor" data-k="form.who.investor"></option><option value="other" data-k="form.who.other"></option></select></label>
+      <label class="wide"><span data-k="form.message"></span><textarea name="message" rows="5" required></textarea></label>
+      <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="c-send"><button type="submit" class="send" data-k="form.send"></button><p class="form-note" id="form-note" role="status"></p></div>
+    </form>
+  </div>
+  <footer class="page-foot">
+    <p class="foot-top"><span data-k="foot.copyright"></span><button id="foot-privacy" class="foot-link" type="button" data-k="foot.privacy"></button></p>
+    <p data-k="foot.company"></p>
+    <p data-k="foot.trademark"></p>
+  </footer>
+</section>
+
+<!-- tutti i testi stanno in copy.md: copy.js lo legge e li mette in pagina -->
+<script src="js/copy.js?v=101" data-src="assets/copy.md"></script>
+<script src="js/intro.js?v=101"></script>
+<script type="module" src="js/diorama.js?v=101"></script>
+</body>
+</html>
