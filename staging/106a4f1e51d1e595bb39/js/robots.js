@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { C, M, at, grp, box, rbox, cyl, sph, torus, lathe, bar, bake } from './kit.js?v=101';
-import { pawnBase } from './pawns.js?v=101';
+import { C, M, at, grp, box, rbox, cyl, sph, torus, lathe, bar, bake } from './kit.js?v=104';
+import { pawnBase } from './pawns.js?v=104';
 
 /* ============================================================
    I robot, a dettaglio medio. Guardano verso +z.
@@ -265,7 +265,7 @@ Object.values(SPEC).forEach(s => { if (!s.base) return;
 export function makeRobot(id, own = false) {
   const spec = SPEC[id], r = spec.make();
   if (spec.base) { r.body.position.y += BASE_H; r.body = grp(pawnBase(spec.base), r.body); }
-  const body = bake(r.body), head = bake(r.head); head.position.set(...spec.headRest);
+  const body = bake(r.body, 'robot|' + id + '|body'), head = bake(r.head, 'robot|' + id + '|head'); head.position.set(...spec.headRest);
   if (r.extra) r.extra.forEach(o => head.add(o));                     // parti che restano a sé, per cambiare espressione
   const group = grp(body, head), out = { id, spec, group, head, glow: r.glow, mats: [], mood: r.mood || (() => {}) };
   if (own) {
