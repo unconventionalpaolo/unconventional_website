@@ -70,10 +70,10 @@ window.UI = (() => {
     bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', String(b.dataset.nav === here)));
     hint.classList.toggle('on', invite); if (invite) placeHint();
   }
-  function placeHint() {                                          // sotto il menu, con la freccia in su; su telefono lì c'è il titolo, e la freccia sta a sinistra del menu
-    const r = market.btn.getBoundingClientRect(), side = innerWidth <= 760; hint.classList.toggle('side', side);
-    hint.style.right = side ? (innerWidth - r.left + 8) + 'px' : Math.max(10, innerWidth - r.right) + 'px'; hint.style.top = (side ? r.top + r.height / 2 : r.bottom + 22) + 'px';
-    hint.style.setProperty('--w', r.width + 'px');
+  function placeHint() {                                          // sotto il menu, centrato sulla sua larghezza; su telefono lì c'è il titolo, e resta solo la linea a sinistra del menu
+    const r = market.btn.getBoundingClientRect(), side = innerWidth <= 760, cx = r.left + r.width / 2; hint.classList.toggle('side', side); hint.classList.toggle('light', market.value === 'sea');
+    hint.style.left = side ? (r.left - 44) + 'px' : cx + 'px'; hint.style.top = (side ? r.top + r.height / 2 : bar.closest('nav').getBoundingClientRect().bottom + 12) + 'px';
+    hint.style.maxWidth = side ? '' : Math.min(250, 2 * (innerWidth - cx) - 24) + 'px';
   }
   hint.addEventListener('click', () => market.open());
   addEventListener('scroll', mark, { passive: true }); addEventListener('resize', () => { state = ''; mark(); });

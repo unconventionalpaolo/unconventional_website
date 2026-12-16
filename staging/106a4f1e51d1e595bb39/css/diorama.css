@@ -123,17 +123,22 @@ body.dark .tag.call{background:rgba(255,255,255,.18)}
 body.focus #tags{opacity:0;pointer-events:none}
 body.focus button.tag{pointer-events:none}
 
-/* ---------- l'invito a scegliere il mercato: freccia e scritta sotto il menu dello scenario ---------- */
-.hint{position:fixed;z-index:12;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:210px;padding:0;border:0;background:none;color:#151515;text-wrap:balance;font:600 14px/1.25 var(--font);text-align:center;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+/* ---------- l'invito a scegliere il mercato: stesso stile di "Scroll" nell'apertura (.intro-cue), con la linea che corre in su verso il menu. Centrato sul menu ---------- */
+.hint{position:fixed;z-index:12;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;width:max-content;padding:0;border:0;background:none;font:600 12px/1.5 var(--font);letter-spacing:.18em;text-transform:uppercase;text-align:center;text-wrap:balance;color:#2b2824;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.hint span{position:relative;margin-right:-.18em}       /* la spaziatura dopo l'ultima lettera sposterebbe il testo a sinistra del centro */
+/* niente riquadro né ombra: dietro la scritta la scena va solo un po' fuori fuoco, sfumando ai bordi, come già fa ai margini dell'inquadratura */
+.hint span::before{content:"";position:absolute;z-index:-1;inset:-20px -34px;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);-webkit-mask-image:radial-gradient(closest-side,#000 58%,transparent);mask-image:radial-gradient(closest-side,#000 58%,transparent)}
 .hint.on{opacity:1;visibility:visible}
-.hint svg{display:block;width:34px;height:34px;fill:none;stroke:var(--orange);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:hint-up 1.5s ease-in-out infinite}
-.hint span{padding:9px 13px;border-radius:11px;background:rgba(var(--glass-rgb),.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:var(--glass-shadow)}
-.hint:hover span{background:var(--orange);color:#fff}
-.hint.side{flex-direction:row;transform:translateY(-50%);z-index:16} .hint.side span{display:none} .hint.side svg{width:24px;height:24px;transform:rotate(90deg);animation-name:hint-side}
-@keyframes hint-up{0%,100%{transform:translateY(4px)}50%{transform:translateY(-6px)}}
-@keyframes hint-side{0%,100%{transform:translateX(-3px) rotate(90deg)}50%{transform:translateX(3px) rotate(90deg)}}
+.hint:hover{color:#151515}
+.hint.light:not(.side),.hint.light:not(.side):hover{color:#fff} .hint.light:not(.side) .hint-line{background:#fff}       /* nel porto dietro c'è lo scafo scuro della nave */
+.hint-line{display:block;width:1.5px;height:38px;background:#151515;transform-origin:50% 100%;animation:hint-up 1.9s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes hint-up{0%{transform:scaleY(0)}45%{transform:scaleY(1)}100%{transform:scaleY(1) translateY(-40px);opacity:0}}
+/* su telefono sotto il menu c'è il titolo: resta solo la linea, distesa, che corre verso il menu */
+.hint.side{transform:translateY(-50%);z-index:16;padding:14px 0} .hint.side span{display:none}
+.hint.side .hint-line{width:34px;height:1.5px;transform-origin:0 50%;animation-name:hint-side}
+@keyframes hint-side{0%{transform:scaleX(0)}45%{transform:scaleX(1)}100%{transform:scaleX(1) translateX(14px);opacity:0}}
 .panel.on ~ .hint,body.leaving .hint,body.arriving .hint{opacity:0;visibility:hidden}
-@media (prefers-reduced-motion:reduce){.hint svg{animation:none}}
+@media (prefers-reduced-motion:reduce){.hint-line{animation:none}}
 
 /* ---------- scheda del robot ---------- */
 /* quella del robot è grande quanto il suo contenuto, alta al massimo poco meno di metà schermo (poi scorre), e sta subito a destra del robot: robot e scheda insieme sono al centro */

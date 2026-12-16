@@ -48,8 +48,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: Loading the workshop
   - IT: Aspetta che il laboratorio sia pronto
 - Scritta in basso quando è pronto `intro.scroll`
-  - EN: Scroll
-  - IT: Scorri
+  - EN: LEARN HOW
+  - IT: SCOPRI COME
 
 ## Barra di navigazione
 
@@ -117,7 +117,7 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - IT: Il robot giusto per il lavoro giusto.
 - Testo `beat.0.body`
   - EN: We design, build and deliver purpose-built robots, for any industry. You know your industry, we know robots. Pick your scenario in the bar above, then scroll to see how we build it.
-  - IT: Progettiamo, costruiamo e consegniamo robot su misura, per qualsiasi settore. Tu conosci il tuo settore, noi i robot. Scegli il tuo scenario nella barra in alto, poi scorri per vedere come lo costruiamo.
+  - IT: Progettiamo, costruiamo e consegniamo robot su misura, per qualsiasi settore. Tu conosci il tuo settore, noi i robot. Scegli il tuo settore di competenza nella barra in alto, poi scorri per vedere come lo costruiamo.
 
 ## Diorama · battuta 01 · Ascolto
 
@@ -209,8 +209,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
 - Etichetta sopra il titolo `beat.2.kicker`
   - EN: 02 · BRIEF
 - Titolo `beat.2.title`
-  - EN: From a conversation to a brief.
-  - IT: Da una conversazione a un brief.
+  - EN: From a talk to a brief.
+  - IT: Da un incontro a un brief.
 - Testo `beat.2.body`
   - EN: The job, the environment, the task: that is your expertise, and all the design needs to start. The robotics is on us.
   - IT: Il lavoro, l'ambiente, il task: è la tua competenza, e al progetto basta questo per partire. Alla robotica pensiamo noi.
@@ -293,8 +293,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: The skeleton becomes a robot.
   - IT: Lo scheletro diventa un robot.
 - Testo `beat.5.body`
-  - EN: Mobile robots, manipulators, or both. They move things, collect data, handle coarse and fine manipulation. The right robot for the right task.
-  - IT: Robot mobili, manipolatori, o tutti e due. Spostano cose, raccolgono dati, fanno manipolazione grossolana e fine. Il robot giusto per il compito giusto.
+  - EN: Mobile robots, manipulators, or both. They move things, collect data, handle coarse and fine manipulation. The right shape for the task.
+  - IT: Robot mobili, manipolatori, o tutti e due. Spostano cose, raccolgono dati, fanno manipolazione grossolana e fine. La forma giusta per la mansione.
 
 - Prezzo sotto il testo, riga grande `beat.5.price.big`
   - EN: Less than an SUV
@@ -315,8 +315,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: Built by robots, on demand.
   - IT: Costruito da robot, a richiesta.
 - Testo `beat.6.body`
-  - EN: The design goes straight to production. Standard modules, assembled where the lights can stay low.
-  - IT: Il progetto va dritto in produzione. Moduli standard, assemblati dove le luci possono restare basse.
+  - EN: From design straight to production. Standard modules, assembled automatically.
+  - IT: Dal design dritto in produzione. Moduli standard, assemblati in maniera automatica.
 
 ## Diorama · battuta 07 · Assemblaggio
 
