@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
-import { C, M, V, mesh, at, grp, box, rbox, cyl, sph, grain } from './kit.js?v=104';
-import { makeClient, makeFounder, makeFairy, makeCloud, pawnBase, preloadPawns } from './pawns.js?v=104';
-import { makeRobot, SPEC, makeLift, preloadRobots, makeCobot } from './robots.js?v=104';
-import { makeEnv, makeStudio, makeFactory, makeWorkshop, makeGlassWall, WORKSHOP, preloadProps } from './envs.js?v=104';
-import { makePost } from './post.js?v=104';
+import { C, M, V, mesh, at, grp, box, rbox, cyl, sph, grain } from './kit.js?v=114';
+import { makeClient, makeFounder, makeFairy, makeCloud, pawnBase, preloadPawns } from './pawns.js?v=114';
+import { makeRobot, SPEC, makeLift, preloadRobots, makeCobot } from './robots.js?v=114';
+import { makeEnv, makeStudio, makeFactory, makeWorkshop, makeGlassWall, WORKSHOP, preloadProps } from './envs.js?v=114';
+import { makePost } from './post.js?v=114';
 
 /* ============================================================
    Unconventional Minds — diorama, PROVA A BLOCCHI v0.3
@@ -33,11 +33,9 @@ const EMAIL = CP.get('contact.email', 'en');
 const MARKETS = [['health', 'd1n0'], ['sea', 'n3m0'], ['factory', 'amr'], ['agri', 'rover'], ['rnd', 's3m1']]
   .map(([id, robot]) => ({ id, robot, ...byLang(l => ({ label: CP.get(`market.${id}.label`, l), part: CP.get(`market.${id}.part`, l) })) }));
 const MK = Object.fromEntries(MARKETS.map(m => [m.id, m]));
-// le quattro sezioni del sito: ognuna copre tre battute della storia
-const SECTIONS = [['discover', 0], ['design', 3], ['develop', 6], ['deploy', 9]];
 
 /* le dodici battute. {part} = dipende dal mercato */
-const TEXT = byLang(l => Array.from({ length: LAST + 1 }, (_, i) => ({ k: CP.get(`beat.${i}.kicker`, l), t: CP.get(`beat.${i}.title`, l), b: CP.get(`beat.${i}.body`, l), n: '', cta: opt(`beat.${i}.cta`, l) })));
+const TEXT = byLang(l => Array.from({ length: LAST + 1 }, (_, i) => ({ k: CP.get(`beat.${i}.kicker`, l), t: CP.get(`beat.${i}.title`, l), b: CP.get(`beat.${i}.body`, l), n: '', cta: opt(`beat.${i}.cta`, l), pb: opt(`beat.${i}.price.big`, l), ps: opt(`beat.${i}.price.small`, l), pl: opt(`beat.${i}.link`, l) })));       /* price.* c'è solo nelle battute che parlano di prezzo; link è un collegamento al modulo, con o senza prezzo */
 
 /* i riquadri immagine di schede e popup: con le immagini si ingrandiscono al clic, senza immagini mostrano l'etichetta segnaposto */
 const lightbox = () => document.getElementById('lightbox');
@@ -119,7 +117,7 @@ function start() {
 
   // A · l'incontro: la mascotte (modello vero) e il cliente del mercato scelto
   const mascot = makeFounder(); scene.add(mascot);       // la pedina di Unconventional (nel codice si chiama ancora "mascot": prima c'era la mascotte)
-  const CLIENT_A = V(0.75, 0, 0), CLIENT_E = V(E.x + 0.75, 0, 0), MASCOT_E = V(E.x + 2.15, 0, -0.35);
+  const CLIENT_A = V(0.75, 0, 0), CLIENT_E = V(E.x + 0.75, 0, 0), MASCOT_E = V(E.x + 2.4, 0, -0.4);
 
   // B · lo studio: scrivania con il computer tipo iMac, e l'arredo
   // il tavolo lungo dello studio è negli arredi (envs.js); qui restano il computer della mascotte e ciò che si anima
@@ -184,9 +182,10 @@ function start() {
   const fillAct = (h, k, size, axis) => h.add(act.bad[k] ? dummy(size, axis, k) : fitModel(act.src[k], size, axis, k === 'ruota' ? wheelMat : actMat));
   function actuator(kind, size, axis) { const h = new THREE.Group(); if (act.src[kind] || act.bad[kind]) fillAct(h, kind, size, axis); else (act.wait[kind] = act.wait[kind] || []).push([h, size, axis]); return h; }
   const shelfItems = {};
-  Object.entries(KINDS).forEach(([k, [, size, x]]) => { const h = actuator(k, size, k === 'ruota' ? 'z' : 'y'); h.position.set(x, 0.53 + size * 0.2, 0); rack.add(h); shelfItems[k] = { holder: h, size, world: V(RACK.x + x, 0.53 + size * 0.2, RACK.z) }; });
+  Object.entries(KINDS).forEach(([k, [, size, x]]) => { const h = actuator(k, size, 'y'); h.position.set(x, 0.53 + size * 0.2, 0); rack.add(h); shelfItems[k] = { holder: h, size, world: V(RACK.x + x, 0.53 + size * 0.2, RACK.z) }; });
   Object.entries(KINDS).forEach(([k, [file]]) => {
-    const done = () => { (act.wait[k] || []).forEach(([h, size, axis]) => fillAct(h, k, size, axis)); act.wait[k] = []; };
+    const done = () => { (act.wait[k] || []).forEach(([h, size, axis]) => fillAct(h, k, size, axis)); act.wait[k] = [];
+      const it = shelfItems[k], m = it.holder.children[0]; if (m) { const par = m.parent; par.remove(m); const bb = new THREE.Box3().setFromObject(m); par.add(m); it.holder.position.y = 0.53 - bb.min.y + 0.002; } };       /* ogni pezzo poggia sul piano con la sua misura vera: la ruota sta coricata, con la faccia piatta sotto e l'albero in su */
     loader.load('assets/models/' + file, g => {
       const src = g.scene;
       if (k === 'ruota') { const drop = []; src.traverse(o => { if (o.isMesh && ![0, 1, 8, 9, 10].includes(+(o.name.split('_').pop()))) drop.push(o); }); drop.forEach(o => o.parent.remove(o)); }
@@ -264,6 +263,8 @@ function start() {
   const fleetFx = FLEET.map(() => ({ link: makeLink(), down: makePacket(false) }));
 
   /* ---------- tutto ciò che dipende dal mercato: cliente, ambienti, robot, scheletro, flotta ---------- */
+  /* alla consegna i robot piccoli girano attorno al cliente; quelli grandi non ci passerebbero senza entrare nelle pedine: arrivano di lato, fanno una giravolta sul posto e si accostano */
+  const isBig = spec => spec.orbit > 1, BIG_IN = [-1.8, 1.2], BIG_END = [-0.98, 0.98];       // da dove comincia la giravolta e dove si ferma, rispetto al cliente
   const path = pts => new THREE.CatmullRomCurve3(pts.map(p => V(...p)));
   const bundles = {};
   function getBundle(id) {
@@ -277,7 +278,7 @@ function start() {
     root.add(client, envA, envE, design.group, robot.group, lab.group);
     const sk = buildSkeleton(spec, root);
     root.traverse(o => { if (o.isLight) o.layers.enable(1); });
-    return (bundles[id] = { id, mk, spec, root, client, envA, envE, design, robot, fleet, sk, orbitR: spec.orbit, robotGo: path([[C_.x, 0, 1.55], [C_.x + 5.5, 0, 2.5], [E.x - 5.4, 0, 2.1], [CLIENT_E.x - spec.orbit, 0, 0]]) });
+    return (bundles[id] = { id, mk, spec, root, client, envA, envE, design, robot, fleet, sk, orbitR: spec.orbit, robotGo: path([[C_.x, 0, 1.55], [C_.x + 5.5, 0, 2.5], [E.x - 5.4, 0, 2.1], isBig(spec) ? [CLIENT_E.x + BIG_IN[0], 0, BIG_IN[1]] : [CLIENT_E.x - spec.orbit, 0, 0]]) });
   }
 
   // F · la vetrina: i tre robot veri, cliccabili
@@ -301,8 +302,8 @@ function start() {
   [hemi, key, rim, screenGlow, soulLight, fill, front, ...spots].forEach(l => l.layers.enable(1));
 
   /* ---------- stato ---------- */
-  const startMarket = (() => { const m = new URLSearchParams(location.search).get('m'); return MK[m] ? m : 'health'; })();
-  const S = { p: 0, target: 0, lang: 'en', shown: -1, last: performance.now(), pin: null, focus: null, drawn: null, fk: 0, spin: [0, 0, 0], market: startMarket, popAt: -9, info: null, infoAt: 0, bub: 64 };
+  const startMarket = UI.market.value;       /* scelto nell'indirizzo (?m=) o già nel menu, mentre si caricava */
+  const S = { p: 0, target: 0, lang: UI.lang(), shown: -1, last: performance.now(), pin: null, focus: null, drawn: null, fk: 0, spin: [0, 0, 0], market: startMarket, popAt: -9, info: null, infoAt: 0, bub: 64 };
   let cur = getBundle(S.market); cur.root.visible = true;
 
   /* ---------- etichette HTML che seguono il 3D ---------- */
@@ -310,20 +311,20 @@ function start() {
   const tags = [];
   function addTag(text, pos, cls, on, click) {
     const e = document.createElement(click ? 'button' : 'span'); e.className = 'tag' + (cls ? ' ' + cls : ''); if (click) { e.type = 'button'; e.addEventListener('click', click); }
-    tagsEl.appendChild(e); const t = { e, pos, on, text }; tags.push(t); return t;
+    tagsEl.appendChild(e); const t = { e, pos, on, text, call: cls === 'call' }; tags.push(t); return t;
   }
   ROBOTS.slice(0, 3).forEach((r, i) => addTag(l => r[l].name, V(F.x + showX[i], 1.75, F.z), '', p => eseg(p, 10.6, 10.9), () => focus(i)));
   addTag(l => CP.get('tag.yours', l), V(F.x + showX[3], 1.25, F.z), 'you', p => eseg(p, 10.75, 10.95), () => focus(3));
   // i fumetti sopra il cliente: il problema, il contesto, il costo. Ognuno apre il suo popup
   const bubbles = ['problem', 'context', 'cost'].map((key, n) => { const t = addTag(() => INFO[key].glyph, V(CLIENT_A.x, 1.5, 0), 'bubble', p => eseg(p, 0.25 + n * 0.16, 0.45 + n * 0.16) * (1 - eseg(p, 1.15, 1.5)), () => openInfo(key)); t.e.dataset.info = key; t.e.dataset.n = n; t.off = [0, 0]; return t; });       // tutti ancorati alla testa del cliente; l'arco si fa in pixel, così resta ordinato da ogni inquadratura
-  { const t = addTag(l => CP.get('tag.hw', l), V(RACK.x, 1.12, RACK.z), '', p => eseg(p, 3.1, 3.3) * (1 - eseg(p, 5.05, 5.3)), () => openInfo('hw')); t.e.dataset.info = 'hw'; }
-  { const t = addTag(l => CP.get('tag.os', l), V(C_.x + 0.95, BENCH_Y + 1.5, 0.35), '', p => eseg(p, 7.62, 7.8) * (1 - eseg(p, 8.02, 8.2)), () => openInfo('os')); t.e.dataset.info = 'os'; }       /* accanto al robot, nel momento dell'anima */
+  { const t = addTag(l => CP.get('tag.hw', l), V(RACK.x, 1.12, RACK.z), 'call', p => eseg(p, 3.1, 3.3) * (1 - eseg(p, 5.05, 5.3)), () => openInfo('hw')); t.e.dataset.info = 'hw'; }
+  { const t = addTag(l => CP.get('tag.os', l), V(C_.x + 0.95, BENCH_Y + 1.5, 0.35), 'call', p => eseg(p, 7.62, 7.8) * (1 - eseg(p, 8.02, 8.2)), () => openInfo('os')); t.e.dataset.info = 'os'; }       /* accanto al robot, nel momento dell'anima */
   addTag(l => CP.get('tag.cloud', l), V(CLOUD_TOP.x, 3.75, CLOUD_TOP.z), 'soft', p => eseg(p, 9.35, 9.55) * (1 - eseg(p, 10.3, 10.6)));
   const otaTag = addTag(l => CP.get('tag.ota', l), V(0, 0, 0), '', p => eseg(p, 9.6, 9.75) * (1 - eseg(p, 10.3, 10.6)));
   addTag(l => CP.get('tag.fleet', l), V(E.x + 2.2, 1.0, -6.7), 'soft', p => eseg(p, 9.85, 10) * (1 - eseg(p, 10.3, 10.6)));
 
   /* ---------- percorsi e camera: un fotogramma chiave per battuta ---------- */
-  const mascotGo = path([[-0.55, 0, 0], [2.2, 0, 1.7], [B.x - 3.4, 0, 1.7], [B.x, 0, 0.5]]);
+  const mascotGo = path([[-0.55, 0, 0], [2.2, 0, 1.7], [B.x - 5.4, 0, 2.95], [B.x - 2.4, 0, 2.1], [B.x, 0, 0.5]]);       // entra nello studio passando al largo della pianta e del softbox
   const CAM = [
     [[-0.2, 0.9, -0.5], 22.5], [[0.05, 0.85, -0.3], 19], [[B.x - 1.5, 0.95, -2.6], 26], [[B.x + 0.9, 0.75, -0.2], 16], [[B.x + 1.7, 0.8, -0.2], 14], [[B.x + 1.6, 0.7, 0.3], 13.5],
     [[C_.x, 1.0, -0.5], 20.5], [[C_.x, 1.05, 0], 14.5], [[C_.x, 1.15, 0.1], 13], [[E.x + 0.2, 0.85, -1.0], 20.5], [[E.x + 1.2, 1.4, -2.7], 24.5], [[F.x, 0.65, F.z - 0.1], 19],
@@ -349,53 +350,18 @@ function start() {
   });
 
   /* ---------- testi negli angoli, e il selettore dei mercati ---------- */
-  const el = { kicker: $('#kicker'), title: $('#title'), body: $('#body'), note: $('#note'), cta: $('#cta'), dots: $('#dots'), sections: $('#sections'), mBtn: $('#market-btn'), mLabel: $('#market-label'), menu: $('#market-menu') };
+  const el = { kicker: $('#kicker'), title: $('#title'), body: $('#body'), note: $('#note'), cta: $('#cta'), price: $('#price'), pBig: $('#price-big'), pSmall: $('#price-small'), pLink: $('#price-link'), dots: $('#dots') };
   const corners = [...document.querySelectorAll('.tl,.bl,.br')];
   TEXT.en.forEach((_, i) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Step ' + i); b.addEventListener('click', () => goTo(i)); li.appendChild(b); el.dots.appendChild(li); });
-  // il menu dello scenario: un pulsante e un elenco fatti a mano, nello stesso vetro satinato della barra (quello del browser non si può vestire)
-  MARKETS.forEach(m => { const li = document.createElement('li'), b = document.createElement('button'); li.setAttribute('role', 'presentation'); b.type = 'button'; b.setAttribute('role', 'option'); b.dataset.m = m.id;
-    b.addEventListener('click', () => { setMarket(m.id); closeMenu(true); }); li.appendChild(b); el.menu.appendChild(li); });
-  const opts = () => [...el.menu.querySelectorAll('button')];
-  function placeMenu() { const r = el.mBtn.getBoundingClientRect(), w = Math.max(r.width, 200); el.menu.style.minWidth = w + 'px'; el.menu.style.top = (r.bottom + 10) + 'px'; el.menu.style.left = Math.max(10, Math.min(r.left, innerWidth - w - 10)) + 'px'; }
-  function openMenu() { placeMenu(); el.menu.hidden = false; el.mBtn.setAttribute('aria-expanded', 'true'); requestAnimationFrame(() => el.menu.classList.add('on')); (opts().find(b => b.dataset.m === S.market) || opts()[0]).focus({ preventScroll: true }); }
-  function closeMenu(refocus) { if (el.menu.hidden) return; el.menu.classList.remove('on'); el.menu.hidden = true; el.mBtn.setAttribute('aria-expanded', 'false'); if (refocus) el.mBtn.focus({ preventScroll: true }); }
-  el.mBtn.addEventListener('click', () => (el.menu.hidden ? openMenu() : closeMenu(true)));
-  el.mBtn.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openMenu(); } });
-  el.menu.addEventListener('keydown', e => {
-    const list = opts(), i = list.indexOf(document.activeElement);
-    if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
-    else if (e.key === 'Home') { e.preventDefault(); list[0].focus(); }
-    else if (e.key === 'End') { e.preventDefault(); list[list.length - 1].focus(); }
-    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(true); }
-    else if (e.key === 'Tab') closeMenu(false);
-  });
-  addEventListener('pointerdown', e => { if (!el.menu.hidden && !e.target.closest('#market-menu,#market-btn')) closeMenu(false); });
-  addEventListener('resize', () => { if (!el.menu.hidden) placeMenu(); });
-  addEventListener('scroll', () => closeMenu(false), { passive: true });
-  { /* la casetta riporta alla primissima schermata, quella con il titolo; poi una barretta come quella dopo Deploy */
-    const li = document.createElement('li'), b = document.createElement('button'); li.className = 'home-li'; b.type = 'button'; b.className = 'home'; b.dataset.kAria = 'a11y.home'; b.setAttribute('aria-label', CP.get('a11y.home'));
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2M6 9.6V20h4.2v-5.4h3.6V20H18V9.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    b.addEventListener('click', () => { unfocus(); scrollTo({ top: 0, behavior: 'auto' }); el.sections.querySelectorAll('button.sec').forEach((x, i) => x.setAttribute('aria-current', String(i === 0))); const t = document.getElementById('intro-title'); if (t && typeof VT !== 'undefined') setTimeout(() => VT.play(t), 60); });
-    li.appendChild(b); el.sections.appendChild(li);
-    const sep = document.createElement('li'); sep.className = 'sep home-sep'; sep.setAttribute('aria-hidden', 'true'); el.sections.appendChild(sep); }
-  SECTIONS.forEach(([name, beat]) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'sec'; b.dataset.k = 'nav.' + name; b.textContent = CP.get('nav.' + name); b.addEventListener('click', () => goTo(beat)); li.appendChild(b); el.sections.appendChild(li); });
-  /* dopo Deploy una barretta, poi le due voci della pagina classica in fondo */
-  { const sep = document.createElement('li'); sep.className = 'sep'; sep.setAttribute('aria-hidden', 'true'); el.sections.appendChild(sep); }
-  const PAGES = ['about', 'contact'].map(id => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.dataset.k = 'nav.' + id; b.textContent = CP.get('nav.' + id);
-    b.addEventListener('click', () => { if (S.focus != null) unfocus(); scrollTo({ top: document.getElementById(id === 'about' ? 'about-in' : id).getBoundingClientRect().top + scrollY - 150, behavior: (reduce || !S.inPage) ? 'auto' : 'smooth' }); });       /* da dentro la storia si salta: scorrere dodici battute di corsa non serve a nessuno */ li.appendChild(b); el.sections.appendChild(li); return { id, b }; });
+  /* la barra, i menu a tendina e la lingua stanno in ui.js: funzionano anche prima che la scena sia pronta */
   const FORM_ENDPOINT = 'https://formsubmit.co/ajax/';   // servizio che inoltra il modulo alla casella in contact.email
-const pageLang = () => { document.documentElement.lang = S.lang; CP.apply(document); };       /* tutti i testi con data-k, nella lingua della pagina */
   const markPage = () => { document.body.classList.toggle('leaving', pageEl.getBoundingClientRect().top < innerHeight - 6);       /* la pagina in fondo è trasparente: quando entra, le scritte del diorama si tolgono */
-    const inPage = pageEl.getBoundingClientRect().top < innerHeight * 0.5, inContact = inPage && document.getElementById('contact').getBoundingClientRect().top < innerHeight * 0.6;
-    PAGES.forEach(p => p.b.setAttribute('aria-current', String(inPage && (p.id === 'contact') === inContact))); S.inPage = inPage;
-    if (inPage) [...el.sections.querySelectorAll('button.sec')].forEach(b => b.setAttribute('aria-current', 'false')); else if (S.wasInPage) S.shown = -1;
-    S.wasInPage = inPage; };
+    S.inPage = pageEl.getBoundingClientRect().top < innerHeight * 0.5; };
   addEventListener('scroll', markPage, { passive: true });
   { const f = $('#contact-form'), note = $('#form-note'); f.addEventListener('submit', e => {       // niente servizi esterni: prepara l'email nel programma di posta del visitatore
       e.preventDefault();
       if (!f.checkValidity()) { note.textContent = CP.get('form.missing', S.lang); return; }
-      const v = n => f.elements[n].value.trim(), lab = k => CP.get(k, S.lang), who = f.elements.who.selectedOptions[0].textContent.trim();
+      const v = n => f.elements[n].value.trim(), lab = k => CP.get(k, S.lang), who = UI.who.text();
       const lines = [`${lab('form.name')}: ${v('name')}`]; if (v('company')) lines.push(`${lab('form.company')}: ${v('company')}`);
       lines.push(`${lab('form.email')}: ${v('email')}`, `${lab('form.who')}: ${who}`, '', v('message').replace(/\r?\n/g, '\r\n'));
       const subject = lab('form.subject') + ' · ' + (v('company') || v('name'));
@@ -406,22 +372,32 @@ const pageLang = () => { document.documentElement.lang = S.lang; CP.apply(docume
     fetch(FORM_ENDPOINT + EMAIL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ _subject: subject, _template: 'table', _captcha: 'false', [lab('form.name')]: v('name'), [lab('form.company')]: v('company') || '-', email: v('email'), [lab('form.who')]: who, [lab('form.message')]: v('message') }) })
       .then(r => r.json().then(j => ({ ok: r.ok && String(j.success) === 'true' })))
-      .then(({ ok }) => { if (!ok) throw new Error('refused'); f.reset(); note.textContent = lab('form.sent'); })
+      .then(({ ok }) => { if (!ok) throw new Error('refused'); f.reset(); UI.who.set('company'); note.textContent = lab('form.sent'); })
       .catch(() => viaMail())
       .finally(() => { btn.disabled = false; });
     }); }
-  $('#wordmark').addEventListener('click', e => { e.preventDefault(); unfocus(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });       /* il logo riporta all'apertura */
   const tpl = s => (s || '').replace(/\{(\w+)\}/g, (_, k) => cur.mk[S.lang][k] || '');
-  function fillText(k) {
+  /* quando cambia il testo, il riquadro passa dalla misura di prima a quella nuova invece di saltarci. Su schermi larghi il riquadro è uno (.caption), su quelli stretti sono due */
+  const caption = $('.caption');
+  function fluid(fill) {
+    if (reduce || !S.frames) { fill(); return; }
+    const boxes = getComputedStyle(caption).display === 'contents' ? [$('.tl'), $('.bl')] : [caption], from = boxes.map(b => b.offsetHeight);       /* offsetHeight è la misura del momento, anche a metà di un cambio precedente */
+    boxes.forEach(b => b.getAnimations().forEach(an => { if (an.id === 'fluid') an.cancel(); })); fill();
+    boxes.forEach((b, i) => { const to = b.offsetHeight; if (Math.abs(to - from[i]) < 2) return;
+      b.animate([{ height: from[i] + 'px', overflow: 'hidden' }, { height: to + 'px', overflow: 'hidden' }], { duration: 480, easing: 'cubic-bezier(.3,.7,.2,1)', id: 'fluid' }); });
+  }
+  const fillText = k => fluid(() => writeText(k));
+  function writeText(k) {
     const x = TEXT[S.lang][k];
     el.kicker.textContent = x.k; el.title.textContent = x.t; el.body.textContent = tpl(x.b); el.note.textContent = tpl(x.n);
-    el.cta.hidden = !x.cta; if (x.cta) { el.cta.textContent = x.cta; el.cta.href = 'mailto:' + EMAIL; }
+    el.cta.hidden = !x.cta; if (x.cta) el.cta.textContent = x.cta;
+    el.price.hidden = !x.pb && !x.pl; el.pBig.textContent = x.pb; el.pSmall.textContent = x.ps; el.pLink.hidden = !x.pl; el.pLink.textContent = x.pl;
     [...el.dots.querySelectorAll('button')].forEach((b, i) => b.setAttribute('aria-current', String(i === k)));
-    [...el.sections.querySelectorAll('button.sec')].forEach((b, i) => b.setAttribute('aria-current', String(!S.inPage && i === Math.min(SECTIONS.length - 1, Math.floor(k / 3)))));
     tags.forEach(t => { t.e.textContent = t.text(S.lang); if (t.e.dataset.info) t.e.setAttribute('aria-label', INFO[t.e.dataset.info][S.lang].t); });
-    el.mLabel.textContent = MK[S.market][S.lang].label; el.mBtn.setAttribute('aria-label', CP.get('a11y.scenario', S.lang) + ': ' + MK[S.market][S.lang].label);
-    [...el.menu.querySelectorAll('button')].forEach(b => { b.textContent = MK[b.dataset.m][S.lang].label; b.setAttribute('aria-selected', String(b.dataset.m === S.market)); });
   }
+  /* i pulsanti arancioni e i collegamenti del prezzo portano al modulo di contatto, come la voce Contatti della barra */
+  const toContact = e => { e.preventDefault(); if (S.focus != null) unfocus(); scrollTo({ top: document.getElementById('contact').getBoundingClientRect().top + scrollY - 150, behavior: (reduce || !S.inPage) ? 'auto' : 'smooth' }); };
+  [el.cta, el.pLink, $('#panel-cta')].forEach(a => a.addEventListener('click', toContact));
   let swapTimer;
   function showStep(k, instant) {
     if (k === S.shown && !instant) return;
@@ -435,11 +411,8 @@ const pageLang = () => { document.documentElement.lang = S.lang; CP.apply(docume
     cur.root.visible = false; cur = getBundle(id); cur.root.visible = true; S.market = id; S.popAt = performance.now() / 1000;
     showStep(Math.max(0, S.shown), true);
   }
-  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
-    S.lang = b.dataset.lang; document.documentElement.lang = S.lang;
-    document.querySelectorAll('.lang button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    showStep(S.shown, true); if (S.focus != null) fillPanel(S.focus); if (S.info) fillInfo(S.info); pageLang();
-  }));
+  document.addEventListener('um:lang', e => { S.lang = e.detail; showStep(S.shown, true); if (S.focus != null) fillPanel(S.focus); if (S.info) fillInfo(S.info); });
+  document.addEventListener('um:market', e => setMarket(e.detail));
   showStep(0, true);
   // gli altri mercati si preparano in sottofondo, uno alla volta, così il cambio è immediato
   { const q = MARKETS.map(m => m.id).filter(id => id !== S.market); const next = () => { const id = q.shift(); if (!id) return; getBundle(id); setTimeout(next, 350); }; setTimeout(next, 1500); }
@@ -456,7 +429,7 @@ const pageLang = () => { document.documentElement.lang = S.lang; CP.apply(docume
     x.story.forEach(([h, t]) => { const a = document.createElement('h3'); a.textContent = h; const b = document.createElement('p'); b.textContent = t; st.append(a, b); });
     const g = $('#panel-gallery'); g.textContent = ''; g.hidden = r.images === null;
     if (r.images !== null) tiles(g, 'assets/robots/' + r.id + '/', r.images, GALLERY[S.lang], x.name);
-    const c = $('#panel-cta'); c.hidden = !x.cta; if (x.cta) { c.textContent = x.cta; c.href = 'mailto:' + EMAIL; }
+    const c = $('#panel-cta'); c.hidden = !x.cta; if (x.cta) c.textContent = x.cta;
   }
   function focus(i) {
     if (S.p < LAST - 0.45) return;
@@ -592,6 +565,8 @@ const pageLang = () => { document.documentElement.lang = S.lang; CP.apply(docume
       const hop = eseg(leave, 0.0, 0.16), run = eseg(leave, 0.16, 0.7), orbit = eseg(leave, 0.7, 1.0);
       if (run <= 0) { rg.position.set(C_.x, lerp(BENCH_Y, 0, hop) + Math.sin(Math.PI * hop) * 0.35, lerp(0, 1.55, hop)); rg.rotation.y = lerp(spec.benchYaw ?? Math.PI / 4, Math.PI / 2, hop); }
       else if (orbit <= 0) { cur.robotGo.getPointAt(run, tmp); rg.position.copy(tmp); cur.robotGo.getTangentAt(run, tmp2); rg.rotation.y = Math.atan2(tmp2.x, tmp2.z); }
+      else if (isBig(spec)) { const near = eseg(orbit, 0.3, 1); cur.robotGo.getTangentAt(1, tmp2); const y0 = Math.atan2(tmp2.x, tmp2.z), y1 = (spec.endYaw ?? Math.PI * 0.25) + Math.PI * 2;
+        rg.position.set(CLIENT_E.x + lerp(BIG_IN[0], BIG_END[0], near), 0.05 * Math.abs(Math.sin(Math.PI * 2 * seg(orbit, 0.72, 1))), CLIENT_E.z + lerp(BIG_IN[1], BIG_END[1], near)); rg.rotation.y = lerp(y0, y1, eseg(orbit, 0, 0.85)); }       /* una giravolta mentre si accosta, e due saltelli */
       else { const a = Math.PI + orbit * Math.PI * 2.25; /* un giro e un ottavo: si ferma di fianco al cliente, a sinistra nello schermo */ rg.position.set(CLIENT_E.x + Math.cos(a) * R, 0, CLIENT_E.z - Math.sin(a) * R); rg.rotation.y = orbit >= 1 ? (spec.endYaw ?? Math.PI * 0.25) : Math.atan2(-Math.sin(a), -Math.cos(a)); }
     }
     const [hx, hy, hz] = spec.headRest, [gx, gy] = spec.grip, top = Math.min(1.55, Math.max(hy + 0.3, 1.15));
@@ -666,7 +641,10 @@ const pageLang = () => { document.documentElement.lang = S.lang; CP.apply(docume
     canvas.style.filter = S.fk > 0.01 ? `blur(${(S.fk * 7).toFixed(1)}px) brightness(${(1 - S.fk * 0.08).toFixed(2)})` : '';
 
     // --- etichette ---
-    tags.forEach(t => { tmp.copy(t.pos).project(camera); t.e.style.left = ((tmp.x + 1) / 2 * innerWidth + (t.off ? t.off[0] : 0)) + 'px'; t.e.style.top = ((1 - tmp.y) / 2 * innerHeight + (t.off ? t.off[1] : 0)) + 'px'; const o = t.on(p); t.e.style.opacity = o; t.e.style.visibility = o > 0.02 ? 'visible' : 'hidden'; });
+    tags.forEach(t => { tmp.copy(t.pos).project(camera); let tx = (tmp.x + 1) / 2 * innerWidth + (t.off ? t.off[0] : 0);
+      if (t.call && t.w) tx = Math.min(innerWidth - t.w / 2 - 10, Math.max(t.w / 2 + 10, tx));       /* i pulsanti FR4ME sono larghi: su telefono non devono uscire dal bordo */
+      t.e.style.left = tx + 'px'; t.e.style.top = ((1 - tmp.y) / 2 * innerHeight + (t.off ? t.off[1] : 0)) + 'px'; const o = t.on(p); t.e.style.opacity = o; t.e.style.visibility = o > 0.02 ? 'visible' : 'hidden';
+      if (t.call) { if (!t.w && o > 0.02) t.w = t.e.offsetWidth; const v = o > 0.5; if (v !== t.lit) { t.lit = v; t.e.classList.toggle('shine', v); } } });       /* i pulsanti FR4ME: il riflesso parte quando compaiono */
 
     showStep(Math.round(p));
   }
@@ -708,6 +686,7 @@ const pageLang = () => { document.documentElement.lang = S.lang; CP.apply(docume
   function tick(now) {
     const under = pageEl.getBoundingClientRect().top <= 0;       /* in fondo la scena è uscita in alto e resta solo il fondo: si disegna finché non è fermo (colore di giorno compreso), poi quel fotogramma resta lì */
     if ((under && S.frozen && !S.redraw) || (window.__introCover && S.frames > 4 && S.pin == null)) { S.last = now; return; }
+    if (S.focus == null) readScroll();       /* prima di decidere se fermarsi: dopo un salto dalla barra la destinazione è cambiata */
     S.frozen = under && Math.abs(S.p - S.target) < 0.004 && S.pin == null; if (S.redraw) S.redraw0 = true; S.redraw = false;       /* sotto l'apertura o la pagina classica la scena non si vede; i primi fotogrammi servono a preparare gli shader */
     S.frames = (S.frames || 0) + 1;                    /* la pagina classica copre tutta la scena: inutile disegnarla */
     const raw = Math.max(0, (now - S.last) / 1000); S.last = now; const dt = Math.min(0.1, raw);       /* mai un tempo negativo: farebbe divergere le transizioni */
@@ -727,5 +706,5 @@ const pageLang = () => { document.documentElement.lang = S.lang; CP.apply(docume
   }
   requestAnimationFrame(frame);
   document.body.classList.add('ready');                                    /* la scena è pronta: l'apertura può lasciarla vedere */
-  window.__dio = { tick, S, goTo, focus, unfocus, setMarket, openInfo, closeInfo, set: v => { S.pin = v; S.target = S.p = v; }, info: () => renderer.info.render, bundles, post, lights: { L, hemi, key, rim }, renderer, scene, camera };     // per le prove
+  window.__dio = { tick, S, goTo, focus, unfocus, setMarket, openInfo, closeInfo, set: v => { S.pin = v; S.target = S.p = v; }, info: () => renderer.info.render, bundles, post, lights: { L, hemi, key, rim }, renderer, scene, camera, paths: { mascotGo }, parts: { mascot, studio, workshop, glassWall, factory, rack, shelfItems, peds, cloud }, get cur() { return cur; } };     // per le prove
 }

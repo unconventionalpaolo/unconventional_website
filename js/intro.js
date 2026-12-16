@@ -14,7 +14,7 @@ const VT = (() => {
     st.timers.forEach(clearTimeout); st.timers = []; st.counters = [];
     const d0 = parseFloat(title.dataset.tDelay || 0.15), step = parseFloat(title.dataset.tStep || 0.46);
     const spec = (title.dataset[lang() === 'it' ? 'tIt' : 'tEn'] || '').split(';').map(p => { const k = p.indexOf(':'); return [p.slice(0, k).trim(), p.slice(k + 1).trim()]; });
-    title.textContent = ''; title.setAttribute('aria-label', spec.map(p => p[1]).join(' '));
+    title.classList.remove('on', 'done'); title.textContent = ''; title.setAttribute('aria-label', spec.map(p => p[1]).join(' '));
     spec.forEach(([kind0, words], n) => {
       const hot = kind0.endsWith('!'), kind = kind0.replace('!', ''), d = d0 + n * step;
       const u = el('span', 'u k-' + kind + (hot ? ' accent' : '')), rig = el('span', 'rig'), fill = el('span', 'fill'); u.style.setProperty('--d', d + 's'); u.setAttribute('aria-hidden', 'true');
@@ -32,6 +32,7 @@ const VT = (() => {
       }
       u.appendChild(rig); title.appendChild(u); title.appendChild(document.createTextNode(' '));
     });
+    st.len = d0 + (spec.length - 1) * step + Math.max(2.1, 1.5 + 0.045 * Math.max(...spec.map(p => p[1].length)));       // quanto dura tutta la composizione
     fit(title);
   }
   /* la linea di base del testo SVG va messa dove sta quella del testo vero: si misura con una sonda. La quota prende la larghezza vera della parola */
@@ -45,15 +46,17 @@ const VT = (() => {
   }
   function play(title) {
     const st = title._vt; if (!st) return; st.played = true;
-    title.classList.remove('on'); void title.offsetWidth; title.classList.add('on');                   // l'animazione riparte da capo
-    st.timers.forEach(clearTimeout); st.timers = [];
+    title.classList.remove('on', 'done'); void title.offsetWidth; title.classList.add('on');           // l'animazione riparte da capo
+    st.timers.forEach(clearTimeout); st.timers = [setTimeout(() => finish(title), st.len * 1000)];
     st.counters.forEach(([lab, d]) => { const t0 = d * 1000 + 120, dur = 900; for (let k = 0; k <= 12; k++) st.timers.push(setTimeout(() => { const e = k / 12, s = 1 - Math.pow(1 - e, 3); lab.textContent = Math.round(40 + 60 * s) + '%'; }, t0 + dur * k / 12)); });
   }
+  /* a composizione finita il titolo resta fermo, senza più animazioni addosso: se il browser lo nasconde e lo rimostra (succede tornando in cima), non ricomincia da metà */
+  function finish(title) { const st = title._vt; if (!st || !st.played) return; st.timers.forEach(clearTimeout); st.timers = []; title.classList.add('done'); title.classList.remove('on'); }
   const all = () => [...document.querySelectorAll('.vt')];
   const refresh = title => { const was = title._vt && title._vt.played; compose(title); if (was) play(title); };      // testo o misure cambiati: chi era già partito riparte
   addEventListener('resize', () => all().forEach(fit));
   new MutationObserver(() => all().forEach(refresh)).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  return { compose, fit, play, refresh, all };
+  return { compose, fit, play, finish, refresh, all };
 })();
 
 /* L'apertura, prima del diorama. È un unico mondo in verticale: in alto il cielo con il titolo, sotto un banco di nuvole di carta
@@ -106,7 +109,7 @@ const VT = (() => {
     const vh = innerHeight, rel0 = BAND - 0.5, rel = rel0 + (END - rel0) * t;                         // centro del banco rispetto al centro dello schermo
     window.__introShift = t >= 1 ? 0 : settle(rel - END);                                             // di quanti schermi la scena 3D sta ancora sotto: diorama.js alza la camera di conseguenza
     document.body.classList.toggle('arriving', t < 0.94);                                             // didascalie e indicatori del diorama compaiono all'arrivo
-    if (t >= 1) { if (shown) { intro.hidden = true; shown = false; } window.__introCover = false; return; }
+    if (t >= 1) { if (shown) { intro.hidden = true; shown = false; VT.finish(title); } window.__introCover = false; return; }
     if (!shown) { intro.hidden = false; shown = true; }
     const edge = (0.5 + rel) * vh;                                                                    // dove finisce il cielo
     skyEl.style.height = Math.max(0, edge).toFixed(1) + 'px'; window.__introCover = edge >= vh + 2;   // finché il cielo copre tutto, il 3D non disegna

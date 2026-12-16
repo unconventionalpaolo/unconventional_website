@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { C, M, at, grp, box, rbox, cyl, sph, dome, cap, torus, lathe, bar, bake } from './kit.js?v=104';
+import { C, M, at, grp, box, rbox, cyl, sph, dome, cap, torus, lathe, bar, bake } from './kit.js?v=114';
 
 /* ============================================================
    Pedine: statuette ferme, senza volto, ognuna sulla sua basetta tonda.

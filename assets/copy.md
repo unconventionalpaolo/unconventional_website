@@ -53,6 +53,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
 
 ## Barra di navigazione
 
+- Voce che riporta alla prima schermata `nav.home`
+  - EN: Home
 - Sezione `nav.discover`
   - EN: Discover
 - Sezione `nav.design`
@@ -72,6 +74,9 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
 
 `label` è la voce del menu. `part` è il pezzo che le braccia montano nella battuta 07, al posto di `{part}`.
 
+- Invito accanto alla freccia che indica il menu (battute 00 e 01, finché non si sceglie) `market.hint`
+  - EN: Pick your market, meet its robot
+  - IT: Scegli il tuo mercato, scopri il suo robot
 - Voce del menu `market.health.label`
   - EN: Healthcare
   - IT: Sanità
@@ -111,8 +116,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: The right robot for the right job.
   - IT: Il robot giusto per il lavoro giusto.
 - Testo `beat.0.body`
-  - EN: We design, build and deliver purpose-built robots, for any industry. Pick your scenario in the bar above, then scroll to see how we build it.
-  - IT: Progettiamo, costruiamo e consegniamo robot su misura, per qualsiasi settore. Scegli il tuo scenario nella barra in alto, poi scorri per vedere come lo costruiamo.
+  - EN: We design, build and deliver purpose-built robots, for any industry. You know your industry, we know robots. Pick your scenario in the bar above, then scroll to see how we build it.
+  - IT: Progettiamo, costruiamo e consegniamo robot su misura, per qualsiasi settore. Tu conosci il tuo settore, noi i robot. Scegli il tuo scenario nella barra in alto, poi scorri per vedere come lo costruiamo.
 
 ## Diorama · battuta 01 · Ascolto
 
@@ -125,6 +130,10 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
 - Testo `beat.1.body`
   - EN: You tell us what slows your scaling up: where, how often, how much you spend to cope with it. Together we define the problem, and how a robot could solve it.
   - IT: Ci racconti cosa vi impedisce di scalare: dove, quante volte, quanto spendi per risolverlo. Insieme definiamo il problema, e come un robot potrebbe risolverlo.
+
+- Collegamento sotto il testo, porta al modulo di contatto `beat.1.link`
+  - EN: Want us to take a look?
+  - IT: Vuoi che ci diamo un'occhiata?
 
 ### Popup: fumetto "!"
 
@@ -144,8 +153,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: Why we need it
   - IT: Perché ci servono
 - Paragrafo 2, testo `info.problem.s.2.t`
-  - EN: A robot built around a real task works. One built around a generic idea does not.
-  - IT: Un robot costruito intorno a un compito reale funziona. Uno costruito intorno a un'idea generica no.
+  - EN: A robot built around a real task works. One built around a generic idea does not. And nobody knows that task better than you.
+  - IT: Un robot costruito intorno a un compito reale funziona. Uno costruito intorno a un'idea generica no. E quel compito nessuno lo conosce meglio di te.
 
 ### Popup: fumetto "?"
 
@@ -203,8 +212,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: From a conversation to a brief.
   - IT: Da una conversazione a un brief.
 - Testo `beat.2.body`
-  - EN: The job, the environment, the task. That is all the design needs to start.
-  - IT: Il lavoro, l'ambiente, il task. Al progetto basta questo per partire.
+  - EN: The job, the environment, the task: that is your expertise, and all the design needs to start. The robotics is on us.
+  - IT: Il lavoro, l'ambiente, il task: è la tua competenza, e al progetto basta questo per partire. Alla robotica pensiamo noi.
 
 ## Diorama · battuta 03 · Progetto
 
@@ -287,6 +296,16 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
   - EN: Mobile robots, manipulators, or both. They move things, collect data, handle coarse and fine manipulation. The right robot for the right task.
   - IT: Robot mobili, manipolatori, o tutti e due. Spostano cose, raccolgono dati, fanno manipolazione grossolana e fine. Il robot giusto per il compito giusto.
 
+- Prezzo sotto il testo, riga grande `beat.5.price.big`
+  - EN: Less than an SUV
+  - IT: Meno di un SUV
+- Prezzo, riga piccola `beat.5.price.small`
+  - EN: What a new robot costs, designed around your job.
+  - IT: Quanto costa un robot nuovo, progettato intorno al tuo lavoro.
+- Collegamento sotto il testo, porta al modulo di contatto `beat.5.link`
+  - EN: Ask for a quote
+  - IT: Chiedi un preventivo
+
 ## Diorama · battuta 06 · Fabbricazione
 
 - Etichetta sopra il titolo `beat.6.kicker`
@@ -322,6 +341,13 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
 - Testo `beat.8.body`
   - EN: We install FR4ME OS, our operating system: everything that turns a robot into a product. And our own human-robot interaction system, which gives it a character people can read.
   - IT: Installiamo FR4ME OS, il nostro sistema operativo: tutto ciò che fa di un robot un prodotto. E il nostro sistema di interazione uomo-robot, che gli dà un carattere che le persone sanno leggere.
+
+- Prezzo sotto il testo, riga grande `beat.8.price.big`
+  - EN: From €99 a month
+  - IT: Da 99 € al mese
+- Prezzo, riga piccola `beat.8.price.small`
+  - EN: FR4ME OS, per robot.
+  - IT: FR4ME OS, per robot.
 
 ### Etichetta cliccabile accanto al robot
 
@@ -359,6 +385,12 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
 - Paragrafo 4, testo `info.os.s.4.t`
   - EN: A new robot starts from software that already works. That is why we talk about months, not years.
   - IT: Un robot nuovo parte da software che funziona già. Per questo parliamo di mesi, non di anni.
+- Paragrafo 5, titoletto `info.os.s.5.h`
+  - EN: What it costs
+  - IT: Quanto costa
+- Paragrafo 5, testo `info.os.s.5.t`
+  - EN: From €99 a month per robot. No software team to hire: the operating system and its updates come as a subscription.
+  - IT: Da 99 € al mese per robot. Non serve assumere un team software: il sistema operativo e i suoi aggiornamenti arrivano in abbonamento.
 - Riquadro immagine 1 (segnaposto) `info.os.gallery.1`
   - EN: on board
   - IT: a bordo
@@ -413,9 +445,6 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
 - Testo `beat.11.body`
   - EN: Three robots in the making. Click one to read its story. The fourth pedestal is waiting for your job.
   - IT: Tre robot in lavorazione. Clicca su uno per leggere la sua storia. Il quarto piedistallo aspetta il tuo lavoro.
-- Pulsante arancione `beat.11.cta`
-  - EN: Tell us about your job
-  - IT: Raccontaci il tuo lavoro
 
 ### Etichette sui piedistalli
 
@@ -521,17 +550,23 @@ I primi tre piedistalli portano il nome del robot (qui sotto, nelle schede).
   - EN: The robot
   - IT: Il robot
 - Paragrafo 2, testo `robot.yours.story.2.t`
-  - EN: We design it around that job, with our modular hardware and FR4ME.
-  - IT: Lo progettiamo intorno a quel lavoro, con il nostro hardware modulare e FR4ME.
+  - EN: We design it around that job, with our modular hardware and FR4ME. You bring what you know about your work; the robotics is our part.
+  - IT: Lo progettiamo intorno a quel lavoro, con il nostro hardware modulare e FR4ME. Tu porti quello che sai del tuo lavoro; la robotica è la nostra parte.
 - Paragrafo 3, titoletto `robot.yours.story.3.h`
+  - EN: What it costs
+  - IT: Quanto costa
+- Paragrafo 3, testo `robot.yours.story.3.t`
+  - EN: A new robot costs less than an SUV. Then FR4ME, from €99 a month per robot.
+  - IT: Un robot nuovo costa meno di un SUV. Poi FR4ME, da 99 € al mese per robot.
+- Paragrafo 4, titoletto `robot.yours.story.4.h`
   - EN: Next step
   - IT: Prossimo passo
-- Paragrafo 3, testo `robot.yours.story.3.t`
+- Paragrafo 4, testo `robot.yours.story.4.t`
   - EN: A conversation with people.
   - IT: Una conversazione con le persone.
-- Pulsante arancione `robot.yours.cta`
-  - EN: Tell us about your job
-  - IT: Raccontaci il tuo lavoro
+- Pulsante arancione (porta al modulo di contatto) `robot.yours.cta`
+  - EN: Ask for a quote
+  - IT: Chiedi un preventivo
 
 ### Riquadri immagine delle schede (segnaposto, finché non ci sono le foto)
 
@@ -553,8 +588,8 @@ I primi tre piedistalli portano il nome del robot (qui sotto, nelle schede).
   - EN: [build] Underneath [plain] every [joint] robot, [scale!] there is us.
   - IT: [build] Sotto [plain] ogni [joint] robot [scale!] ci siamo noi.
 - Primo paragrafo `about.p1`
-  - EN: We design and build custom robots for companies, and we cover the whole development of a robotic solution, end to end: from the first conversation about the job to the machine at work.
-  - IT: Progettiamo e costruiamo robot su misura per le imprese, e copriamo tutto lo sviluppo di una soluzione robotica, end to end: dalla prima conversazione sul lavoro da fare alla macchina al lavoro.
+  - EN: We design and build custom robots for companies, and we cover the whole development of a robotic solution, end to end: from the first conversation about the job to the machine at work. Our customers bring the expertise of their market, we bring the robotics, and they never have to worry about it: two kinds of expertise, one robot.
+  - IT: Progettiamo e costruiamo robot su misura per le imprese, e copriamo tutto lo sviluppo di una soluzione robotica, end to end: dalla prima conversazione sul lavoro da fare alla macchina al lavoro. Il cliente porta la competenza del suo mercato, noi quella robotica, senza che debba preoccuparsene: l'unione fa la forza.
 - Secondo paragrafo `about.p2`
   - EN: We can do it because we have standardised what every robot needs: modular components, modular electronics and full-stack software. All of it built to comply with European regulations: European technology for European companies.
   - IT: Possiamo farlo perché abbiamo standardizzato quello che serve a ogni robot: componentistica modulare, elettronica modulare e software full stack. Il tutto conforme alle normative europee: tecnologia europea per le aziende europee.
@@ -714,8 +749,8 @@ I primi tre piedistalli portano il nome del robot (qui sotto, nelle schede).
   - EN: I am
   - IT: Sono
 - Scelta 1 `form.who.company`
-  - EN: a company with a job for a robot
-  - IT: un'impresa con un lavoro per un robot
+  - EN: a company
+  - IT: un'impresa
 - Scelta 2 `form.who.investor`
   - EN: an investor
   - IT: un investitore
@@ -806,9 +841,6 @@ Bozza da far rileggere a un legale. `{email}` viene sostituito con l'indirizzo s
 - Etichetta `a11y.logo`
   - EN: Unconventional Minds, back to the start
   - IT: Unconventional Minds, torna all'inizio
-- Etichetta `a11y.home`
-  - EN: Home
-  - IT: Inizio
 - Etichetta `a11y.scenario`
   - EN: Scenario
 - Etichetta `a11y.language`
