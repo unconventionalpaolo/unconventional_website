@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
-import { C, M, V, mesh, at, grp, box, rbox, cyl, sph, grain } from './kit.js?v=117';
-import { makeClient, makeFounder, makeFairy, makeCloud, pawnBase, preloadPawns } from './pawns.js?v=117';
-import { makeRobot, SPEC, makeLift, preloadRobots, makeCobot } from './robots.js?v=117';
-import { makeEnv, makeStudio, makeFactory, makeWorkshop, makeGlassWall, WORKSHOP, preloadProps } from './envs.js?v=117';
-import { makePost } from './post.js?v=117';
+import { C, M, V, mesh, at, grp, box, rbox, cyl, sph, grain } from './kit.js?v=121';
+import { makeClient, makeFounder, makeFairy, makeCloud, pawnBase, preloadPawns } from './pawns.js?v=121';
+import { makeRobot, SPEC, makeLift, preloadRobots, makeCobot } from './robots.js?v=121';
+import { makeEnv, makeStudio, makeFactory, makeWorkshop, makeGlassWall, WORKSHOP, preloadProps } from './envs.js?v=121';
+import { makePost } from './post.js?v=121';
 
 /* ============================================================
    Unconventional Minds — diorama, PROVA A BLOCCHI v0.3

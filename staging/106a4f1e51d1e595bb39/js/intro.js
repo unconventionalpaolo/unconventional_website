@@ -37,6 +37,9 @@ const VT = (() => {
   }
   /* la linea di base del testo SVG va messa dove sta quella del testo vero: si misura con una sonda. La quota prende la larghezza vera della parola */
   function fit(title) {
+    /* una parola lunga non deve uscire dal titolo (le parole non vanno a capo a metà): se serve, il carattere si rimpicciolisce quanto basta */
+    title.style.fontSize = ''; { const max = title.clientWidth; let wide = 0; title.querySelectorAll('.u').forEach(u => { wide = Math.max(wide, u.offsetWidth); });
+      if (max > 0 && wide > max) title.style.fontSize = (parseFloat(getComputedStyle(title).fontSize) * max / wide * 0.97).toFixed(1) + 'px'; }
     title.querySelectorAll('.rig').forEach(rig => {
       const svg = rig.querySelector('svg.ol'); if (!svg) return;
       const probe = el('span'); probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; const fill = rig.querySelector('.fill'); fill.appendChild(probe);
@@ -72,7 +75,7 @@ const VT = (() => {
 
   /* ---------- il titolo: si costruisce pezzo per pezzo (VT, qui sopra) appena i caratteri sono pronti ---------- */
   COPY.ready.then(() => { VT.compose(title); setCue();       /* i testi arrivano da copy.md: si aspetta che siano letti */
-    (document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1400))]) : Promise.resolve()).then(() => { VT.all().forEach(VT.refresh); requestAnimationFrame(() => { intro.classList.add('on'); VT.play(title); }); }); });
+    (document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1400))]) : Promise.resolve()).then(() => { VT.all().forEach(VT.refresh); let gone = false; const go = () => { if (gone) return; gone = true; intro.classList.add('on'); VT.play(title); }; requestAnimationFrame(go); setTimeout(go, 500); }); });       /* il timer è una sicurezza: dove il browser non disegna fotogrammi (scheda in secondo piano, alcuni robot dei motori di ricerca) il titolo parte lo stesso */
   new MutationObserver(() => setCue()).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
   /* ---------- il banco di nuvole: uno strato orizzontale largo quanto lo schermo, su quattro file sovrapposte.

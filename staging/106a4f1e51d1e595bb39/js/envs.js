@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { C, at, grp, box, rbox, cyl, sph, sphLo, dome, cap, torus, lathe, bar, tube, slab, bake } from './kit.js?v=117';
-import { cobotArm, mobileCobot } from './robots.js?v=117';
+import { C, at, grp, box, rbox, cyl, sph, sphLo, dome, cap, torus, lathe, bar, tube, slab, bake } from './kit.js?v=121';
+import { cobotArm, mobileCobot } from './robots.js?v=121';
 
 /* ============================================================
    Oggetti di scena a dettaglio medio, e gli ambienti:

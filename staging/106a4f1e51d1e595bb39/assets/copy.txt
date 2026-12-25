@@ -42,8 +42,8 @@ la riga con il nome. In locale, in basso a sinistra, compare anche un riquadro c
 ## Apertura (sopra le nuvole)
 
 - Titolo animato `intro.title`
-  - EN: [build] We build [draw] custom [scale] scalable [joint] robots [click!] on demand.
-  - IT: [build] Costruiamo [joint] robot [draw] su misura [plain] e [scale] scalabili, [click!] on demand.
+  - EN: [scale] Scaling [draw] custom [joint] robotics [click!] on demand.
+  - IT: [scale] Industrializziamo [plain] la [joint] robotica [draw!] custom.
 - Scritta in basso mentre carica `intro.loading`
   - EN: Loading the workshop
   - IT: Aspetta che il laboratorio sia pronto
