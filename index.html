@@ -10,6 +10,11 @@
 <link rel="shortcut icon" href="assets/img/favicon/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicon/apple-touch-icon.png">
 <link rel="manifest" href="assets/img/favicon/site.webmanifest">
+<link rel="canonical" href="https://www.unconventionalminds.it/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="it_IT">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Unconventional Minds", "legalName": "Unconventional Minds S.r.l.", "url": "https://www.unconventionalminds.it/", "logo": "https://www.unconventionalminds.it/assets/img/favicon/apple-touch-icon.png", "image": "https://www.unconventionalminds.it/assets/img/social-preview.jpg", "email": "info@unconventionalminds.it", "description": "We design, build and deliver purpose-built robots. Scroll to see how.", "address": {"@type": "PostalAddress", "streetAddress": "Piazza Brignole 2/3", "postalCode": "16122", "addressLocality": "Genova", "addressCountry": "IT"}}</script>
+<noscript><style>.vt{visibility:visible !important}</style></noscript>
 <meta name="theme-color" content="#d3d0ca">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Unconventional Minds">
@@ -24,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@700&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/diorama.css?v=117">
+<link rel="stylesheet" href="css/diorama.css?v=121">
 <script type="importmap">
 { "imports": { "three": "./js/vendor/three.module.js" } }
 </script>
@@ -35,7 +40,7 @@
 <div class="intro" id="intro">
   <div class="intro-sky"></div>
   <div class="intro-clouds" id="intro-clouds" aria-hidden="true"></div>
-  <p class="intro-title vt" id="intro-title" role="heading" aria-level="1" data-kt="intro.title"></p>
+  <p class="intro-title vt" id="intro-title" role="heading" aria-level="1" data-kt="intro.title">Scaling custom robotics on demand.</p>
   <p class="intro-cue wait" id="intro-cue"><span id="cue-text"></span><span class="cue-line" aria-hidden="true"></span></p>
 </div>
 
@@ -76,12 +81,12 @@
      Su schermi larghi è un riquadro solo, a sinistra a metà altezza; su quelli stretti sono due, titolo in alto e testo in basso -->
 <div class="caption glass">
 <header class="corner tl" aria-live="polite">
-  <p class="kicker" id="kicker"></p>
-  <h1 id="title"></h1>
+  <p class="kicker" id="kicker">UNCONVENTIONAL MINDS</p>
+  <h1 id="title">The right robot for the right job.</h1>
 </header>
 
 <section class="corner bl" aria-live="polite">
-  <p id="body"></p>
+  <p id="body">We design, build and deliver purpose-built robots, for any industry. You know your industry, we know robots. Pick your scenario in the bar above, then scroll to see how we build it.</p>
   <!-- il prezzo, solo nelle battute che lo hanno in copy.md (beat.N.price.*) -->
   <p class="price" id="price" hidden><b id="price-big"></b><span id="price-small"></span><a id="price-link" href="#contact" hidden></a></p>
 </section>
@@ -109,12 +114,26 @@
 </aside>
 
 <!-- l'invito a scegliere il mercato: la stessa scritta con la linea che scorre di "Scroll", girata verso il menu dello scenario, nelle due battute con il cliente (ui.js) -->
-<button type="button" class="hint" id="market-hint"><i class="hint-line" aria-hidden="true"></i><span data-k="market.hint"></span></button>
+<button type="button" class="hint" id="market-hint"><i class="hint-line" aria-hidden="true"></i><span data-k="market.hint">Pick your market, meet its robot</span></button>
 
 
 <!-- lo spazio di scorrimento dell'apertura, poi la pista della storia: danno l'altezza alla pagina -->
 <div class="intro-space" id="intro-space"></div>
 <main id="track" class="track">
+  <ol class="story-text">
+    <li><h2>The right robot for the right job.</h2><p>We design, build and deliver purpose-built robots, for any industry. You know your industry, we know robots. Pick your scenario in the bar above, then scroll to see how we build it.</p></li>
+    <li><h2>It starts with your problem.</h2><p>You tell us what slows your scaling up: where, how often, how much you spend to cope with it. Together we define the problem, and how a robot could solve it.</p></li>
+    <li><h2>From a talk to a brief.</h2><p>The job, the environment, the task: that is your expertise, and all the design needs to start. The robotics is on us.</p></li>
+    <li><h2>The correct shape, in no time.</h2><p>From a digital twin of your problem, our models study the task and generate the robot's topology, shortening the time from months to minutes.</p></li>
+    <li><h2>Ready to use modular actuation.</h2><p>The AI model assigns the proper actuator from our modular ecosystem to every joint.</p></li>
+    <li><h2>The skeleton becomes a robot.</h2><p>Mobile robots, manipulators, or both. They move things, collect data, handle coarse and fine manipulation. The right shape for the task.</p></li>
+    <li><h2>Built by robots, on demand.</h2><p>From design straight to production. Standard modules, assembled automatically.</p></li>
+    <li><h2>Robots building robots.</h2><p>Every robot is made from our modular hardware. Here two arms mount D1N0's head.</p></li>
+    <li><h2>Then we give it a soul.</h2><p>We install FR4ME OS, our operating system: everything that turns a robot into a product. And our own human-robot interaction system, which gives it a character people can read.</p></li>
+    <li><h2>It rolls out, straight to you.</h2><p>Tested, delivered, at work where you work.</p></li>
+    <li><h2>Delivery is not the end.</h2><p>Every robot stays connected to our cloud. It receives over-the-air updates, sends its data back, and the whole fleet is managed from one place.</p></li>
+    <li><h2>The next one is yours.</h2><p>Three robots in the making. Click one to read its story. The fourth pedestal is waiting for your job.</p></li>
+  </ol>
   <noscript><p class="noscript">This page needs JavaScript and WebGL to show the 3D story.</p></noscript>
 </main>
 
@@ -122,66 +141,66 @@
      I titoli (classe vt) si costruiscono come quello d'apertura; i testi (tx) compaiono con una passata, le schede (pop) con un piccolo salto -->
 <section class="page" id="about" aria-labelledby="about-h">
   <div class="page-in" id="about-in">
-    <p class="page-kicker"><b>01</b><span data-k="about.kicker"></span></p>
-    <h2 class="vt" id="about-h" data-t-step="0.3" data-t-delay="0.05" data-kt="about.title"></h2>
+    <p class="page-kicker"><b>01</b><span data-k="about.kicker">About us</span></p>
+    <h2 class="vt" id="about-h" data-t-step="0.3" data-t-delay="0.05" data-kt="about.title">Underneath every robot, there is us.</h2>
     <div class="page-cols">
-      <p class="tx" data-k="about.p1"></p>
-      <p class="tx" data-k="about.p2"></p>
+      <p class="tx" data-k="about.p1">We design and build custom robots for companies, and we cover the whole development of a robotic solution, end to end: from the first conversation about the job to the machine at work. Our customers bring the expertise of their market, we bring the robotics, and they never have to worry about it: two kinds of expertise, one robot.</p>
+      <p class="tx" data-k="about.p2">We can do it because we have standardised what every robot needs: modular components, modular electronics and full-stack software. All of it built to comply with European regulations: European technology for European companies.</p>
     </div>
     <!-- la nostra storia: linea piena fin qui, tratteggiata per quello che viene -->
     <ol class="timeline" aria-label="Timeline" data-k-aria="a11y.timeline">
-      <li class="pop"><b data-k="timeline.1.date"></b><span data-k="timeline.1.text"></span></li>
-      <li class="pop"><b data-k="timeline.2.date"></b><span data-k="timeline.2.text"></span></li>
-      <li class="pop"><b data-k="timeline.3.date"></b><span data-k="timeline.3.text"></span></li>
-      <li class="pop"><b data-k="timeline.4.date"></b><span data-k="timeline.4.text"></span></li>
-      <li class="pop"><b data-k="timeline.5.date"></b><span data-k="timeline.5.text"></span></li>
-      <li class="pop now"><b data-k="timeline.6.date"></b><span data-k="timeline.6.text"></span></li>
-      <li class="pop future"><b data-k="timeline.7.date"></b><span data-k="timeline.7.text"></span></li>
-      <li class="pop future"><b data-k="timeline.8.date"></b><span data-k="timeline.8.text"></span></li>
+      <li class="pop"><b data-k="timeline.1.date">Feb 2025</b><span data-k="timeline.1.text">Unconventional Minds is founded.</span></li>
+      <li class="pop"><b data-k="timeline.2.date">Summer 2025</b><span data-k="timeline.2.text">Marco, Francesco and Francesco join.</span></li>
+      <li class="pop"><b data-k="timeline.3.date">Dec 2025</b><span data-k="timeline.3.text">D1N0 concept prototype.</span></li>
+      <li class="pop"><b data-k="timeline.4.date">Feb 2026</b><span data-k="timeline.4.text">Romina joins. FR4ME prototype.</span></li>
+      <li class="pop"><b data-k="timeline.5.date">Sep 2026</b><span data-k="timeline.5.text">Giovanni and Samuele join. SCR4P is built.</span></li>
+      <li class="pop now"><b data-k="timeline.6.date">Dec 2026</b><span data-k="timeline.6.text">D1N0 pre-series prototype in testing.</span></li>
+      <li class="pop future"><b data-k="timeline.7.date">Q1 2027</b><span data-k="timeline.7.text">S3M1 prototype build.</span></li>
+      <li class="pop future"><b data-k="timeline.8.date">Q2 2027</b><span data-k="timeline.8.text">N3M0 prototype build.</span></li>
     </ol>
   </div>
 
   <div class="page-in" id="team">
-    <p class="page-kicker"><b>02</b><span data-k="team.kicker"></span></p>
-    <h2 class="vt" data-t-step="0.3" data-t-delay="0.05" data-kt="team.title"></h2>
+    <p class="page-kicker"><b>02</b><span data-k="team.kicker">The team</span></p>
+    <h2 class="vt" data-t-step="0.3" data-t-delay="0.05" data-kt="team.title">The people behind the robots.</h2>
     <ul class="team">
-      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/paolo.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.1.name"></h3><p class="role" data-k="team.1.role"></p><p data-k="team.1.bio"></p></div></li>
-      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/marco.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.2.name"></h3><p class="role" data-k="team.2.role"></p><p data-k="team.2.bio"></p></div></li>
-      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/francesco_b.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.3.name"></h3><p class="role" data-k="team.3.role"></p><p data-k="team.3.bio"></p></div></li>
-      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/francesco_l.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.4.name"></h3><p class="role" data-k="team.4.role"></p><p data-k="team.4.bio"></p></div></li>
-      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/romina.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.5.name"></h3><p class="role" data-k="team.5.role"></p><p data-k="team.5.bio"></p></div></li>
-      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/giovanni.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.6.name"></h3><p class="role" data-k="team.6.role"></p><p data-k="team.6.bio"></p></div></li>
-      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/samuele.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.7.name"></h3><p class="role" data-k="team.7.role"></p><p data-k="team.7.bio"></p></div></li>
+      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/paolo.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.1.name">Paolo Guria</h3><p class="role" data-k="team.1.role">Founder &amp; CEO</p><p data-k="team.1.bio">Mechatronics designer and system engineer. Twenty years in robotics and automation, formerly senior mechatronics engineer at IIT on humanoid and legged robots. Red Dot and iF Design Award winner.</p></div></li>
+      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/marco.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.2.name">Marco Abitabile</h3><p class="role" data-k="team.2.role">Tech advisor</p><p data-k="team.2.bio">Corporate R&amp;D Digital Manager at Gewiss. Previously CTO and IoT director, and co-founder of early-stage technology companies.</p></div></li>
+      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/francesco_b.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.3.name">Francesco Boano</h3><p class="role" data-k="team.3.role">Business advisor</p><p data-k="team.3.bio">Fractional CTO, he helped scale his previous company from 3 to about 400 people. Repeat technical founder and co-founder of Talent Garden Genova.</p></div></li>
+      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/francesco_l.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.4.name">Francesco Lato</h3><p class="role" data-k="team.4.role">Talent Investor</p><p data-k="team.4.bio">Talent investor and venture builder with eleven exits, active across AI, robotics, and digital assets.</p></div></li>
+      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/romina.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.5.name">Romina Contreras</h3><p class="role" data-k="team.5.role">Robotics Engineer</p><p data-k="team.5.bio">Double master’s degree in Robotics Engineering from the University of Genoa and École Centrale de Nantes. She develops the navigation and planning software of our robots.</p></div></li>
+      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/giovanni.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.6.name">Giovanni Sassone Massari</h3><p class="role" data-k="team.6.role">Industrial Designer</p><p data-k="team.6.bio">He works where industrial design meets robotics: form, surfaces, CAD and prototypes, with the unique Italian touch.</p></div></li>
+      <li class="pop"><figure class="ph" aria-hidden="true"><img src="assets/img/team/samuele.webp" alt="" loading="lazy"></figure><div><h3 data-k="team.7.name">Samuele Pignone</h3><p class="role" data-k="team.7.role">Senior AI Engineer</p><p data-k="team.7.bio">MSc in Artificial Intelligence. He is the mind behind our AI models. He designed the HRI model and all the models necessary to automate the robot design process.</p></div></li>
     </ul>
   </div>
 
   <div class="page-in contact-grid" id="contact">
     <div>
-      <p class="page-kicker"><b>03</b><span data-k="contact.kicker"></span></p>
-      <h2 class="vt" data-t-step="0.3" data-t-delay="0.05" data-kt="contact.title"></h2>
-      <p class="tx lead" data-k="contact.lead"></p>
+      <p class="page-kicker"><b>03</b><span data-k="contact.kicker">Contacts</span></p>
+      <h2 class="vt" data-t-step="0.3" data-t-delay="0.05" data-kt="contact.title">Tell us about your job.</h2>
+      <p class="tx lead" data-k="contact.lead">Tell us what has to be moved, checked or handled, and how you do it today. We answer with the robot we would build for it.</p>
     </div>
     <form class="contact glass pop" id="contact-form" novalidate>
-      <label><span data-k="form.name"></span><input name="name" type="text" autocomplete="name" required></label>
-      <label><span data-k="form.company"></span><input name="company" type="text" autocomplete="organization"></label>
-      <label><span data-k="form.email"></span><input name="email" type="email" autocomplete="email" required></label>
-      <div class="field"><span data-k="form.who"></span><button type="button" class="dropdown" id="who-btn"><span></span></button></div>
-      <label class="wide"><span data-k="form.message"></span><textarea name="message" rows="5" required></textarea></label>
+      <label><span data-k="form.name">Name</span><input name="name" type="text" autocomplete="name" required></label>
+      <label><span data-k="form.company">Company</span><input name="company" type="text" autocomplete="organization"></label>
+      <label><span data-k="form.email">Work email</span><input name="email" type="email" autocomplete="email" required></label>
+      <div class="field"><span data-k="form.who">I am</span><button type="button" class="dropdown" id="who-btn"><span></span></button></div>
+      <label class="wide"><span data-k="form.message">The job you would give a robot</span><textarea name="message" rows="5" required></textarea></label>
       <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="c-send"><button type="submit" class="send" data-k="form.send"></button><p class="form-note" id="form-note" role="status"></p></div>
+      <div class="c-send"><button type="submit" class="send" data-k="form.send">Send</button><p class="form-note" id="form-note" role="status"></p></div>
     </form>
   </div>
   <footer class="page-foot">
-    <p class="foot-top"><span data-k="foot.copyright"></span><button id="foot-privacy" class="foot-link" type="button" data-k="foot.privacy"></button></p>
-    <p data-k="foot.company"></p>
-    <p data-k="foot.trademark"></p>
+    <p class="foot-top"><span data-k="foot.copyright">© 2026 Unconventional Minds S.r.l. All rights reserved.</span><button id="foot-privacy" class="foot-link" type="button" data-k="foot.privacy">Privacy</button></p>
+    <p data-k="foot.company">Unconventional Minds S.r.l. · Registered office: Piazza Brignole 2/3, 16122 Genova, Italy · VAT no., tax code and Genoa Companies Register no. 02999270990 · REA GE-525815 · Share capital € 20,000.00 fully paid up</p>
+    <p data-k="foot.trademark">Unconventional® and the Unconventional logo are registered trademarks of Unconventional Minds S.r.l.</p>
   </footer>
 </section>
 
 <!-- tutti i testi stanno in copy.md: copy.js lo legge e li mette in pagina -->
-<script src="js/copy.js?v=117" data-src="assets/copy.md"></script>
-<script src="js/ui.js?v=117"></script>
-<script src="js/intro.js?v=117"></script>
-<script type="module" src="js/diorama.js?v=117"></script>
+<script src="js/copy.js?v=121" data-src="assets/copy.md"></script>
+<script src="js/ui.js?v=121"></script>
+<script src="js/intro.js?v=121"></script>
+<script type="module" src="js/diorama.js?v=121"></script>
 </body>
 </html>

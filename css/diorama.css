@@ -166,6 +166,10 @@ body.focus button.tag{pointer-events:none}
 .panel .cta{margin-top:16px}
 
 .noscript{position:fixed;top:45%;left:0;right:0;text-align:center}
+/* la storia come testo (scritta nella pagina alla pubblicazione, per motori di ricerca e lettori di schermo): c'è, ma non si vede. La raccontano la scena e il riquadro */
+.story-text{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;list-style:none}
+/* un titolo animato non ancora partito non si vede: alla pubblicazione il suo testo è già scritto nella pagina, e senza questo comparirebbe per un attimo prima di comporsi */
+.vt:not(.on):not(.done){visibility:hidden}
 
 @media (max-width:960px){
   .navbar{padding:0 18px}
@@ -354,4 +358,4 @@ body.leaving .caption,body.leaving .corner,body.leaving .dots,body.leaving #tags
 body.arriving .caption,body.arriving .corner,body.arriving .dots,body.arriving #tags{opacity:0;pointer-events:none}
 #scene{opacity:0;transition:opacity .7s} body.ready #scene{opacity:1}
 @media (prefers-reduced-motion:reduce){.vt .u *{animation:none !important}.vt .fill,.vt .k-build .l{opacity:1}.vt .k-build .l{color:inherit;-webkit-text-stroke:0}.cloud .float,.cue-line{animation:none}}
-@media (max-width:760px){.intro-title{font-size:clamp(38px,12.5vw,64px);width:88vw}}
+@media (max-width:760px){.intro-title{font-size:clamp(38px,12.5vw,64px);width:88vw} .vt .box .lab{left:auto;right:0;margin-left:0}}       /* su telefono una parola può occupare tutta la riga: la percentuale sta sopra l'angolo, non oltre il bordo */
