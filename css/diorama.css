@@ -1,0 +1,361 @@
+:root{
+  --paper:#d3d0ca; --ink:#151515; --ink-soft:#4a463f; --orange:#EC5E28;
+  --display:"Funnel Display","Helvetica Neue",Helvetica,Arial,sans-serif;      /* titoli, in grassetto */
+  --font:"Inter","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;        /* testi */
+  /* il vetro satinato: l'identità di barre, pannelli ed etichette */
+  /* vetro chiaro, quasi bianco, alla "liquid glass": lo stesso per barra, barra laterale, riquadri di testo, etichette, popup e modulo; cambia solo quanto copre.
+     Sfoca e ravviva ciò che ha dietro, non ha bordo e ha il testo scuro. Al buio (body.dark, la dark factory) diventa un vetro trasparente con il testo bianco */
+  --glass-rgb:255,255,255; --glass-bg:rgba(var(--glass-rgb),.29);
+  --glass-line:transparent; --glass-ink:#151515; --glass-soft:rgba(21,21,21,.62);
+  --glass-hi:rgba(21,21,21,.06); --glass-hi2:rgba(21,21,21,.11); --glass-rule:rgba(21,21,21,.2);       /* dentro il vetro: fondo dei pulsanti al passaggio, fondo più marcato, filetti */
+  --glass-field:rgba(255,255,255,.5); --glass-shadow:0 10px 34px rgba(0,0,0,.1);
+  --cap-left:calc(var(--edge) + clamp(0px,1.4vw,26px));       /* margine sinistro del riquadro di testo: la barra in alto ha lo stesso, a sinistra e a destra */
+  --nav-top:16px; --nav-h:58px; --nav-w:1200px;      /* la barra è centrata e non supera questa larghezza */
+  --edge:clamp(18px,3.2vw,48px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--font);-webkit-font-smoothing:antialiased;transition:color .6s}
+body.dark{--ink:#f3efe7;--ink-soft:#c9c2b6;--glass-bg:rgba(255,255,255,.1);--glass-line:transparent;--glass-ink:#fff;--glass-soft:rgba(255,255,255,.7);--glass-hi:rgba(255,255,255,.1);--glass-hi2:rgba(255,255,255,.18);--glass-rule:rgba(255,255,255,.28);--glass-field:rgba(255,255,255,.1);--glass-shadow:0 10px 34px rgba(0,0,0,.2)}
+body.dark .menu,body.dark .panel{--glass-bg:rgba(60,60,60,.4)} body.dark .caption{--glass-bg:rgba(255,255,255,.12)}
+
+#scene,#focus{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#focus{pointer-events:none;z-index:4;display:none}
+.track{position:relative;height:1420vh;pointer-events:none}
+/* scurimento ai bordi, come la luce su un tavolo. La sfocatura la fa la scena stessa: a fuoco solo il centro */
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 48%,transparent 40%,rgba(0,0,0,.09) 72%,rgba(0,0,0,.3) 100%)}
+
+/* ---------- vetro satinato: rettangolo stondato, semitrasparente, che sfoca ciò che ha dietro ---------- */
+.glass{background:var(--glass-bg);-webkit-backdrop-filter:blur(22px) saturate(1.7) brightness(1.06);backdrop-filter:blur(22px) saturate(1.7) brightness(1.06);border:1px solid var(--glass-line);border-radius:18px;color:var(--glass-ink);box-shadow:var(--glass-shadow)}
+.navbar,.dots{transition:background-color .6s,color .6s,border-color .6s}
+
+/* ---------- barra di navigazione ---------- */
+.navbar{position:fixed;z-index:15;top:var(--nav-top);left:50%;transform:translateX(-50%);width:min(var(--nav-w),calc(100% - 40px));height:var(--nav-h);padding:0 26px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px}
+/* logo a sinistra, sezioni esattamente al centro della barra, scenario e lingua affiancati a destra */
+.wordmark{justify-self:start;display:flex;align-items:center;border-radius:8px}
+.nav-right{justify-self:end;display:flex;align-items:center;gap:20px}
+.wordmark img{display:block;height:32px;width:auto;filter:brightness(0);transition:filter .6s}       /* il logo è un file bianco: sul vetro chiaro va in nero */
+body.dark .wordmark img{filter:none}
+.wordmark img.wm-short{display:none}
+.sections{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:4px}
+.sections button{position:relative;display:block;font:500 15px/1 var(--font);padding:10px 12px;border:0;border-radius:10px;background:transparent;color:var(--glass-soft);cursor:pointer;transition:color .2s,background .2s}
+.sections button:hover{color:var(--glass-ink);background:var(--glass-hi)}
+.sections button[aria-current="true"]{color:var(--glass-ink)}
+.sections button[aria-current="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:var(--orange)}
+/* il menu dello scenario: pulsante nella barra, voci in un vetro satinato sotto */
+.dropdown{position:relative;display:flex;align-items:center;box-sizing:border-box;font:500 15px/1 var(--font);padding:10px 36px 10px 14px;border:1px solid var(--glass-rule);border-radius:10px;background:var(--glass-hi);color:var(--glass-ink);cursor:pointer;text-align:left;white-space:nowrap;transition:background-color .2s}
+.dropdown:hover,.dropdown[aria-expanded="true"]{background-color:var(--glass-hi2)}
+.dropdown::after{content:"";position:absolute;right:15px;top:50%;width:6px;height:6px;margin-top:-5px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);transform-origin:68% 68%;transition:transform .28s cubic-bezier(.3,.8,.3,1)}
+.dropdown[aria-expanded="true"]::after{transform:rotate(225deg)}       /* aperto, la freccia fa mezzo giro e guarda in su */
+.menu{--glass-bg:rgba(var(--glass-rgb),.51);position:fixed;z-index:16;box-sizing:border-box;list-style:none;margin:0;padding:5px;border-radius:12px;opacity:0;transform:translateY(-6px);transition:opacity .18s,transform .18s}       /* larga quanto il suo pulsante: la misura la dà ui.js */
+.menu.on{opacity:1;transform:none}
+.menu[hidden]{display:none}
+.menu button{display:block;width:100%;font:500 15px/1.2 var(--font);padding:9px 8px;border:0;border-radius:8px;background:transparent;color:var(--glass-soft);text-align:left;cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:var(--glass-hi2);color:var(--glass-ink);outline:0}
+.menu button[aria-selected="true"]{color:var(--glass-ink);background:var(--glass-hi);box-shadow:inset 2px 0 0 var(--orange)}
+.lang{display:flex;align-items:center;gap:6px;font:500 15px/1 var(--font);color:var(--glass-soft)}
+.lang button{font:inherit;padding:6px 2px;border:0;background:transparent;color:var(--glass-soft);cursor:pointer}
+.lang button:hover{color:var(--glass-ink)}
+.lang button[aria-pressed="true"]{color:var(--glass-ink);font-weight:600}
+
+/* ---------- le dodici battute ---------- */
+.dots{position:fixed;z-index:12;right:20px;top:50%;transform:translateY(-50%);list-style:none;margin:0;padding:12px 9px;border-radius:14px;display:flex;flex-direction:column;gap:7px;align-items:center}
+.dots button{display:block;width:6px;height:14px;padding:0;border:0;border-radius:3px;background:var(--glass-ink);opacity:.34;cursor:pointer;transition:height .3s,opacity .3s,background .3s}
+.dots button:hover{opacity:.8}
+.dots button[aria-current="true"]{height:26px;opacity:1;background:var(--orange)}
+.dots li:nth-child(3n+1):not(:first-child){margin-top:7px}
+.dots{display:none}       /* la barra laterale delle battute è tolta: ripeteva quella in alto. L'elemento resta per il codice */                    /* uno stacco tra una sezione e l'altra */
+
+/* ---------- la narrazione: titolo e testo dentro un vetro satinato, più coprente della barra (il testo va letto sopra la scena) ---------- */
+.caption{--glass-bg:rgba(var(--glass-rgb),.48);display:contents}       /* su schermi stretti non è un riquadro: lo sono i suoi due pezzi, titolo in alto e testo in basso */
+.corner{position:fixed;z-index:10;max-width:min(400px,36vw);transition:opacity .35s, transform .35s}
+.corner > *{transition:opacity .24s,transform .24s} .corner.swap > *{opacity:0;transform:translateY(5px)}       /* al cambio di battuta sfuma il testo, non il riquadro */
+body.focus .corner,body.focus .caption{opacity:0;pointer-events:none}
+.tl,.bl{background:var(--glass-bg);-webkit-backdrop-filter:blur(30px) saturate(1.6) brightness(1.08);backdrop-filter:blur(30px) saturate(1.6) brightness(1.08);border:1px solid var(--glass-line);border-radius:18px;padding:18px 20px;color:var(--glass-ink);box-shadow:var(--glass-shadow)}
+.tl{top:calc(var(--nav-top) + var(--nav-h) + clamp(20px,4vh,40px));left:var(--edge);max-width:min(520px,44vw)}
+.bl{bottom:clamp(26px,5vh,52px);left:var(--edge)}
+.br{bottom:clamp(26px,5vh,52px);right:calc(var(--edge) + 28px);text-align:right}
+.kicker{font:600 12px/1 var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin:0 0 7px}
+h1{font:700 clamp(28px,3.3vw,50px)/1.03 var(--display);letter-spacing:-.012em;margin:0}
+#body{margin:0;font-size:clamp(15px,1.15vw,17px);line-height:1.5;color:var(--glass-ink)}
+#note{display:none}       /* la nota in basso a destra non c'è più: non si leggeva e non serviva */
+/* il prezzo dentro il riquadro di testo: un filetto, la cifra in grande, una riga piccola e, se c'è, il collegamento al modulo */
+.price{display:grid;gap:5px;margin:clamp(12px,1.3vw,22px) 0 0;padding-top:clamp(11px,1.2vw,18px);border-top:1px solid var(--glass-rule)}
+.price[hidden],.price a[hidden],.price b:empty,.price span:empty{display:none} .price b:empty + span:empty + a{margin-top:0}
+.price b{font:700 clamp(22px,2.3vw,38px)/1.05 var(--display);letter-spacing:-.015em;color:var(--glass-ink)}
+.price span{font-size:clamp(13px,1vw,15.5px);line-height:1.4;color:var(--glass-soft)}
+.price a{justify-self:start;margin-top:7px;font:600 15px/1.2 var(--font);color:var(--orange);text-decoration:none} .price a::after{content:"  \2192"} .price a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.cta{display:inline-block;padding:13px 20px;border-radius:12px;background:var(--orange);color:#fff;font:600 15px/1.2 var(--font);text-decoration:none;box-shadow:0 8px 22px rgba(236,94,40,.28)}
+.cta[hidden]{display:none}
+@media (min-width:961px) and (min-aspect-ratio:5/4){
+  /* su schermi larghi: un riquadro solo, a sinistra a metà altezza, con titolo e testo grandi; la scena è spostata a destra (diorama.js) */
+  .navbar{width:calc(100% - 2 * var(--cap-left))} .br{right:var(--cap-left)}
+  .caption{display:block;position:fixed;z-index:10;left:var(--cap-left);top:50%;transform:translateY(-50%);width:min(600px,37vw);box-sizing:border-box;padding:clamp(26px,2.4vw,40px);border-radius:22px;-webkit-backdrop-filter:blur(30px) saturate(1.6) brightness(1.08);backdrop-filter:blur(30px) saturate(1.6) brightness(1.08);transition:opacity .35s,background-color .6s,color .6s}
+  .caption .tl,.caption .bl{position:static;max-width:none;padding:0;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+  .caption .bl{margin-top:clamp(18px,1.7vw,26px)}
+  h1{font-size:clamp(32px,3.5vw,60px);line-height:1.03;letter-spacing:-.02em}
+  #body{font-size:clamp(16px,1.35vw,21px);line-height:1.5}
+  .kicker{font-size:13px;margin-bottom:9px}
+  .panel .kicker{font-size:12px;margin-bottom:7px}
+}
+
+/* ---------- etichette sugli oggetti: piccoli vetri satinati ---------- */
+#tags{position:fixed;inset:0;pointer-events:none;z-index:8}
+.tag{position:absolute;transform:translate(-50%,-100%);font:600 12px/1 var(--font);letter-spacing:.1em;padding:7px 10px;border:1px solid var(--glass-line);border-radius:10px;background:rgba(var(--glass-rgb),.42);-webkit-backdrop-filter:blur(12px) saturate(1.6);backdrop-filter:blur(12px) saturate(1.6);box-shadow:var(--glass-shadow);color:var(--glass-ink);white-space:nowrap;opacity:0}
+body.dark .tag{background:rgba(255,255,255,.1)}
+button.tag{cursor:pointer;pointer-events:auto}
+button.tag:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+.tag.you,body.dark .tag.you{background:var(--orange);border-color:var(--orange);color:#fff}
+/* i pulsanti che aprono FR4ME HW e FR4ME OS: più grandi delle altre etichette, con un riflesso che li attraversa finché sono in scena */
+.tag.call{font-size:19px;letter-spacing:.08em;padding:14px 20px;border-radius:15px;overflow:hidden;background:rgba(var(--glass-rgb),.62);box-shadow:0 12px 30px rgba(0,0,0,.16)}
+body.dark .tag.call{background:rgba(255,255,255,.18)}
+.tag.call::after{content:"";position:absolute;top:0;bottom:0;left:0;width:60%;transform:translateX(-130%) skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.95) 45%,rgba(236,94,40,.5) 55%,transparent);pointer-events:none}
+.tag.call.shine::after{animation:tag-sheen 2.6s cubic-bezier(.4,0,.2,1) .25s infinite}
+.tag.call:hover::after{animation:none}
+@keyframes tag-sheen{0%{transform:translateX(-130%) skewX(-18deg)}42%,100%{transform:translateX(300%) skewX(-18deg)}}
+@media (max-width:760px){.tag.call{font-size:16px;padding:12px 16px}}
+@media (prefers-reduced-motion:reduce){.tag.call.shine::after{animation:none}}
+/* i fumetti sopra il cliente: piccoli vetri a forma di fumetto, cliccabili */
+.tag.bubble{width:var(--bubble,64px);height:var(--bubble,64px);padding:0;display:grid;place-items:center;border-radius:calc(var(--bubble,64px) * .34);font:700 calc(var(--bubble,64px) * .5)/1 var(--display);letter-spacing:0;box-shadow:0 10px 24px rgba(0,0,0,.16)}
+.tag.bubble[data-n="0"]{border-bottom-right-radius:7px}        /* la punta del fumetto guarda la testa del cliente */
+.tag.bubble[data-n="2"]{border-bottom-left-radius:7px}
+body.focus #tags{opacity:0;pointer-events:none}
+body.focus button.tag{pointer-events:none}
+
+/* ---------- l'invito a scegliere il mercato: stesso stile di "Scroll" nell'apertura (.intro-cue), con la linea che corre in su verso il menu. Centrato sul menu ---------- */
+.hint{position:fixed;z-index:12;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;width:max-content;padding:0;border:0;background:none;font:600 12px/1.5 var(--font);letter-spacing:.18em;text-transform:uppercase;text-align:center;text-wrap:balance;color:#2b2824;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.hint span{position:relative;margin-right:-.18em}       /* la spaziatura dopo l'ultima lettera sposterebbe il testo a sinistra del centro */
+/* niente riquadro né ombra: dietro la scritta la scena va solo un po' fuori fuoco, sfumando ai bordi, come già fa ai margini dell'inquadratura */
+.hint span::before{content:"";position:absolute;z-index:-1;inset:-20px -34px;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);-webkit-mask-image:radial-gradient(closest-side,#000 58%,transparent);mask-image:radial-gradient(closest-side,#000 58%,transparent)}
+.hint.on{opacity:1;visibility:visible}
+.hint:hover{color:#151515}
+.hint.light:not(.side),.hint.light:not(.side):hover{color:#fff} .hint.light:not(.side) .hint-line{background:#fff}       /* nel porto dietro c'è lo scafo scuro della nave */
+.hint-line{display:block;width:1.5px;height:38px;background:#151515;transform-origin:50% 100%;animation:hint-up 1.9s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes hint-up{0%{transform:scaleY(0)}45%{transform:scaleY(1)}100%{transform:scaleY(1) translateY(-40px);opacity:0}}
+/* su telefono sotto il menu c'è il titolo: resta solo la linea, distesa, che corre verso il menu */
+.hint.side{transform:translateY(-50%);z-index:16;padding:14px 0} .hint.side span{display:none}
+.hint.side .hint-line{width:34px;height:1.5px;transform-origin:0 50%;animation-name:hint-side}
+@keyframes hint-side{0%{transform:scaleX(0)}45%{transform:scaleX(1)}100%{transform:scaleX(1) translateX(14px);opacity:0}}
+.panel.on ~ .hint,body.leaving .hint,body.arriving .hint{opacity:0;visibility:hidden}
+@media (prefers-reduced-motion:reduce){.hint-line{animation:none}}
+
+/* ---------- scheda del robot ---------- */
+/* quella del robot è grande quanto il suo contenuto, alta al massimo poco meno di metà schermo (poi scorre), e sta subito a destra del robot: robot e scheda insieme sono al centro */
+.panel{--glass-bg:rgba(var(--glass-rgb),.5);position:fixed;z-index:14;left:calc(50% + 8px);top:50%;width:min(440px,38vw);max-height:46vh;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;opacity:0;transform:translate(18px,-50%);transition:opacity .35s, transform .35s}
+.panel.on{opacity:1;transform:translate(0,-50%)}
+.panel-scroll{overflow:auto;padding:28px 26px;scrollbar-width:thin;scrollbar-color:var(--glass-rule) transparent}
+/* popup di approfondimento: alto quanto il suo contenuto */
+.panel.info{left:auto;right:20px;top:calc(var(--nav-top) + var(--nav-h) + 14px);max-height:calc(100vh - var(--nav-top) - var(--nav-h) - 34px);transform:translateX(18px)} .panel.info.on{transform:none}
+.panel[hidden]{display:none}
+.panel h2{font:700 clamp(24px,2.2vw,32px)/1.06 var(--display);letter-spacing:-.01em;margin:0 0 18px;padding-right:34px}
+.panel h3{font:600 11px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;margin:18px 0 6px;color:var(--glass-soft)}
+.panel p{margin:0;font-size:15px;line-height:1.5}
+.panel-close{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:12px;border:1px solid var(--glass-rule);background:var(--glass-hi);color:var(--glass-ink);cursor:pointer}
+.panel-close svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}       /* disegnata, non scritta: il segno × cambiava misura e posto a seconda dei caratteri del PC */
+.panel-close:hover{background:var(--glass-hi2)}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 6px}
+.gallery figure{margin:0;aspect-ratio:4/3;border:1px dashed var(--glass-rule);border-radius:12px;display:grid;place-items:center;font:500 11px var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--glass-soft);overflow:hidden;background:var(--glass-hi)}
+.gallery.n2{grid-template-columns:repeat(2,1fr)}
+.gallery figure.has{border-style:solid;border-color:var(--glass-rule);cursor:zoom-in}
+.gallery figure.has:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.lightbox{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:max(18px,4vmin);background:rgba(241,239,235,.74);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);cursor:zoom-out}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:100%;max-height:calc(100vh - 2 * max(18px,4vmin));border-radius:18px;box-shadow:0 30px 80px rgba(21,21,21,.22);object-fit:contain;background:#f1efeb}
+.gallery img{width:100%;height:100%;object-fit:cover;display:block}
+.panel .cta{margin-top:16px}
+
+.noscript{position:fixed;top:45%;left:0;right:0;text-align:center}
+/* la storia come testo (scritta nella pagina alla pubblicazione, per motori di ricerca e lettori di schermo): c'è, ma non si vede. La raccontano la scena e il riquadro */
+.story-text{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;list-style:none}
+/* un titolo animato non ancora partito non si vede: alla pubblicazione il suo testo è già scritto nella pagina, e senza questo comparirebbe per un attimo prima di comporsi */
+.vt:not(.on):not(.done){visibility:hidden}
+
+@media (max-width:960px){
+  .navbar{padding:0 18px}
+  .sections button{padding:10px 8px}
+}
+@media (max-width:760px){
+  :root{--nav-top:10px;--nav-h:94px}
+  /* su telefono la barra va su due righe: sigla, scenario e lingua; sotto, le quattro sezioni */
+  .navbar{width:calc(100% - 20px);padding:8px 14px;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:6px 12px}
+  .wordmark img.wm-full{display:none} .wordmark img.wm-short{display:block;height:30px}
+  .nav-right{grid-column:2;grid-row:1;gap:12px}
+  .navbar .dropdown{font-size:14px;padding:9px 32px 9px 12px}
+  .sections{grid-column:1 / -1;grid-row:2;justify-content:space-between}
+  .sections button{font-size:14px;padding:9px 8px}
+  .sections button[aria-current="true"]::after{left:8px;right:8px}
+  .dots{display:none} .sections .home-li,.sections .home-sep{display:none}       /* su telefono la casetta non entra nella riga: all'inizio riporta il simbolo */
+  .corner{max-width:none}
+  .tl{left:10px;right:10px;top:calc(var(--nav-top) + var(--nav-h) + 12px);padding:14px 16px}
+  .bl{left:10px;right:10px;bottom:62px;padding:13px 16px}
+  .br{left:16px;right:16px;bottom:16px;text-align:left}
+  #note{display:none}
+  h1{font-size:28px}
+  .panel,.panel.info{top:auto;left:10px;right:10px;bottom:10px;width:auto;max-height:56vh;transform:translateY(18px)} .panel.on,.panel.info.on{transform:none}
+  .panel-scroll{padding:22px 20px}
+}
+@media (prefers-reduced-motion:reduce){.corner,.panel{transition:none}}
+/* dove il vetro satinato non è disponibile, un fondo più pieno tiene leggibile il testo */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ :root{--glass-bg:rgba(var(--glass-rgb),.86)} .panel,.caption,.menu{--glass-bg:rgba(var(--glass-rgb),.95)} body.dark,body.dark .panel,body.dark .caption,body.dark .menu{--glass-bg:rgba(44,44,44,.92)} }
+
+/* ---------- sotto il diorama: stesso fondo (dietro resta la scena 3D, vuota), testo vero che scorre. Chi siamo, il team, i contatti ---------- */
+.page{position:relative;z-index:13;color:#151515;padding:30vh 0 30px;overflow-x:clip;pointer-events:none}
+.page-in{position:relative;width:min(1180px,calc(100% - 2 * var(--edge) - 28px));margin:0 auto;padding-bottom:clamp(130px,24vh,240px);pointer-events:auto}
+.page-kicker{display:flex;align-items:center;gap:12px;margin:0 0 22px;font:600 12px/1 var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--orange)}
+.page-kicker b{font-weight:600} .page-kicker b::after{content:"";display:inline-block;vertical-align:middle;width:34px;height:1.5px;margin-left:12px;background:var(--orange)}
+.page h2{margin:0 0 38px;max-width:15ch;font:700 clamp(40px,6vw,92px)/1.02 var(--display);letter-spacing:-.022em;color:#151515}
+.page-cols{display:grid;grid-template-columns:1fr 1fr;gap:44px;max-width:1010px}
+.page-cols p,.lead{margin:0;font-size:clamp(16px,1.28vw,19px);line-height:1.6;color:#33302b}
+.lead{max-width:44ch}
+/* la nostra storia: una linea con i suoi punti. Piena fin qui, tratteggiata per quello che viene; il punto arancione è oggi */
+.timeline{list-style:none;margin:80px 0 0;padding:0;display:grid;grid-template-columns:repeat(8,1fr)}
+.timeline li{position:relative;padding:24px 16px 0 0;border-top:2px solid #151515}
+.timeline li::before{content:"";position:absolute;left:0;top:-7px;width:12px;height:12px;border-radius:50%;background:#151515;box-sizing:border-box}
+.timeline b{display:block;margin-bottom:9px;font:700 clamp(15px,1.4vw,21px)/1.1 var(--display);white-space:nowrap}
+.timeline span{display:block;font-size:14px;line-height:1.42;color:#4a463f}
+.timeline .now::before{background:var(--orange);box-shadow:0 0 0 5px rgba(236,94,40,.24)} .timeline .now b{color:var(--orange)}
+.timeline .now,.timeline .future{border-top-style:dashed;border-top-color:rgba(21,21,21,.6)}
+.timeline .future::before{background:#d9d5ce;border:2px solid #151515}
+/* il team: una scheda a persona, con la foto a sinistra e nome, ruolo e due righe a destra */
+.team{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:48px 60px}
+.team li{display:grid;grid-template-columns:clamp(118px,13vw,176px) 1fr;gap:26px;align-items:start}
+.ph{position:relative;margin:0;aspect-ratio:4 / 5;border-radius:18px;overflow:hidden;background:rgba(21,21,21,.09);display:grid;place-items:center}
+.ph span{font:700 clamp(40px,4.4vw,62px)/1 var(--display);color:rgba(21,21,21,.2)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.team h3{margin:6px 0 0;font:700 clamp(22px,2.1vw,29px)/1.1 var(--display)}
+.team .role{margin:9px 0 12px;font:600 11.5px/1.2 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--orange)}
+.team p{margin:0;font-size:15.5px;line-height:1.55;color:#4a463f}
+/* i contatti: a sinistra il titolo, a destra il modulo su vetro satinato come la barra e i popup */
+.contact-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:clamp(34px,5vw,72px);align-items:start;padding-bottom:clamp(90px,14vh,150px)}
+.contact-grid h2{margin-bottom:28px}
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:30px;border-radius:22px}
+.contact label,.contact .field{display:flex;flex-direction:column;gap:8px;min-width:0;margin:0} .contact .wide{grid-column:1 / -1}
+.contact label span,.contact .field > span{font:600 11px/1.2 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--glass-soft)}
+.contact input,.contact textarea{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid var(--glass-rule);border-radius:12px;background:var(--glass-field);color:var(--glass-ink);font:400 16px/1.3 var(--font);color-scheme:light;transition:border-color .2s,background .2s}
+.contact .dropdown{width:100%;min-height:48px;padding:13px 36px 13px 14px;border-radius:12px} .contact .dropdown span{overflow:hidden;text-overflow:ellipsis;line-height:1.3}       /* la stessa tendina della barra, alta come i campi accanto */
+.contact textarea{min-height:140px;resize:vertical}
+.contact input:focus,.contact textarea:focus{outline:0;border-color:var(--orange);background:rgba(255,255,255,.78)}
+.c-send{grid-column:1 / -1;display:flex;align-items:center;gap:16px;margin-top:4px}
+.send{font:600 16px/1 var(--font);padding:15px 30px;border:0;border-radius:12px;background:var(--orange);color:#fff;cursor:pointer;transition:filter .2s,transform .1s}
+.send:hover{filter:brightness(1.06)} .send:active{transform:translateY(1px)}
+.contact .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.send:disabled{opacity:.55;cursor:progress}
+.form-note{margin:0;font-size:13.5px;line-height:1.35;color:var(--glass-soft)}
+.page-foot{position:relative;width:min(1180px,calc(100% - 2 * var(--edge) - 28px));margin:0 auto;padding-top:18px;border-top:1px solid rgba(21,21,21,.22);font-size:12.5px;line-height:1.55;color:#4a463f;pointer-events:auto}
+.page-foot p{margin:0 0 6px} .page-foot .foot-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:10px;color:#151515}
+.foot-link{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px} .foot-link:hover{color:var(--orange)}
+/* la comparsa. tx = una passata da sinistra, con la barretta arancione che corre davanti al testo; pop = un piccolo salto; il numero della sezione scivola dentro */
+.tx{position:relative;opacity:0}       /* nascosto con l'opacità, non con il ritaglio: un elemento tutto ritagliato non risulta mai "in vista" */
+.tx::after{content:"";position:absolute;top:.2em;bottom:.2em;left:0;width:2px;margin-left:-2px;background:var(--orange);opacity:0}
+.tx.in{opacity:1;animation:tx-wipe .85s cubic-bezier(.5,0,.2,1) both} .tx.in::after{animation:tx-bar .85s cubic-bezier(.5,0,.2,1) both}
+.page-cols .tx + .tx.in,.page-cols .tx + .tx.in::after{animation-delay:.14s}
+@keyframes tx-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -3% 0 -3%)}}
+@keyframes tx-bar{0%{left:0;opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
+.pop{opacity:0;transform:translateY(30px) rotate(-1.4deg) scale(.97);transition:opacity .45s,transform .75s cubic-bezier(.2,1.35,.35,1)}
+.pop.in{opacity:1;transform:none}
+.team .pop:nth-child(2n){transition-delay:.08s} .timeline .pop:nth-child(2){transition-delay:0.07s} .timeline .pop:nth-child(3){transition-delay:0.14s} .timeline .pop:nth-child(4){transition-delay:0.21s} .timeline .pop:nth-child(5){transition-delay:0.28s} .timeline .pop:nth-child(6){transition-delay:0.35s} .timeline .pop:nth-child(7){transition-delay:0.42s} .timeline .pop:nth-child(8){transition-delay:0.49s}
+.page-kicker{opacity:0;transform:translateX(-14px);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)} .page-kicker.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.tx,.pop,.page-kicker{clip-path:none;opacity:1;transform:none;transition:none;animation:none !important} .tx::after{display:none}}
+/* arrivando in fondo, didascalie e indicatori del diorama si tolgono: il testo della pagina passa dove stavano loro */
+body.leaving .caption,body.leaving .corner,body.leaving .dots,body.leaving #tags{opacity:0;pointer-events:none}
+@media (max-width:1100px){.timeline{grid-template-columns:repeat(4,1fr);row-gap:40px}}
+@media (max-width:900px){.team{grid-template-columns:1fr} .contact-grid{grid-template-columns:1fr}}
+.sections .sep{width:1px;height:20px;margin:0 8px;background:var(--glass-rule)}
+/* finestre strette ma non da telefono: con sei voci la barra si compatta (solo il simbolo, voci più vicine) */
+.sections button{white-space:nowrap}
+@media (min-width:761px) and (max-width:1180px){
+  .navbar{padding:0 16px;gap:8px}
+  .wordmark img.wm-full{display:none} .wordmark img.wm-short{display:block;height:30px}
+  .sections{gap:0} .sections button{font-size:14px;padding:10px 7px} .sections button[aria-current="true"]::after{left:7px;right:7px} .sections .sep{margin:0 5px}
+  .nav-right{gap:12px} .navbar .dropdown{font-size:14px}
+}
+@media (max-width:760px){
+  .page{padding-top:24vh} .page-in,.page-foot{width:calc(100% - 36px)} .page-in{padding-bottom:96px} .page-cols{grid-template-columns:1fr;gap:18px}
+  .timeline{grid-template-columns:1fr;row-gap:0;margin-top:50px} .timeline li,.timeline .now,.timeline .future{border-top:0;padding:0 0 26px 24px;border-left:2px solid #151515} .timeline .now,.timeline .future{border-left-style:dashed;border-left-color:rgba(21,21,21,.6)}
+  .timeline li::before{left:-7px;top:3px} .timeline li:last-child{padding-bottom:0}
+  .team{gap:34px} .team li{grid-template-columns:96px 1fr;gap:18px} .contact{grid-template-columns:1fr;padding:20px}
+  /* sei voci in una riga: più strette, e se non bastasse la riga scorre di lato */
+  .navbar{padding:8px 10px}
+  .sections{justify-content:space-between;gap:0;overflow-x:auto;scrollbar-width:none} .sections::-webkit-scrollbar{display:none}
+  .sections button{font-size:12px;padding:9px 3px;white-space:nowrap} .sections button[aria-current="true"]::after{left:3px;right:3px} .sections .sep{margin:0 3px;flex:none}
+}
+
+/* ---------- l'apertura: in alto il cielo con il titolo, sotto un banco di nuvole di carta su quattro file sovrapposte, sotto ancora il diorama ---------- */
+.intro{position:fixed;inset:0;z-index:13;overflow:hidden;pointer-events:none}
+.intro[hidden]{display:none}
+.intro-space{height:270vh}
+.intro-sky{position:absolute;left:0;right:0;top:0;height:100%;background:#eceae5}
+.intro-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:min(1180px,90vw);text-align:center;font:700 clamp(40px,7.6vw,122px)/1.02 var(--display);letter-spacing:-.022em;color:#151515;will-change:transform}
+/* il titolo si costruisce pezzo per pezzo, come in un programma di disegno vettoriale (intro.js dice quale pezzo fa cosa). --d = quando parte il pezzo */
+.vt .u{display:inline-block;white-space:nowrap}
+.vt .rig{display:inline-block;position:relative}
+.vt .fill{opacity:0}
+.vt .accent .fill{color:var(--orange)}
+.vt svg.ol{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0}
+.vt svg.ol text{font:inherit;letter-spacing:inherit;fill:none;stroke:#151515;stroke-width:1.6px;stroke-linejoin:round;stroke-dasharray:7em;stroke-dashoffset:7em}
+.vt .accent svg.ol text{stroke:var(--orange)}
+.vt.on .u .ol{animation:t-ol 1.3s var(--d) both}
+.vt.on .u .ol text{animation:t-draw 1.05s var(--d) cubic-bezier(.45,0,.2,1) both}
+.vt.on .u .fill{animation:t-fill .4s calc(var(--d) + .9s) both}
+/* composizione finita: solo il testo, fermo */
+.vt.done .fill,.vt.done .k-build .l{opacity:1} .vt.done .k-build .l{color:inherit;-webkit-text-stroke-color:transparent} .vt.done .ol,.vt.done .box,.vt.done .dim,.vt.done .joint,.vt.done .cursor,.vt.done .ring{display:none}
+@keyframes t-ol{0%{opacity:0}8%{opacity:1}76%{opacity:1}100%{opacity:0}}
+@keyframes t-draw{to{stroke-dashoffset:0}}
+@keyframes t-fill{from{opacity:0}to{opacity:1}}
+@keyframes t-aid{0%{opacity:0}10%{opacity:1}78%{opacity:1}100%{opacity:0}}
+.vt .lab{position:absolute;font:600 12px/1 var(--font);letter-spacing:.06em;color:var(--orange);white-space:nowrap}
+/* build: lettere smontate che si assemblano */
+.vt .k-build .fill{opacity:1;animation:none}
+.vt .k-build .l{display:inline-block;opacity:0;color:transparent;-webkit-text-stroke:1.6px #151515}
+.vt.on .k-build .l{animation:t-asm .95s calc(var(--d) + var(--i) * 45ms) cubic-bezier(.2,.9,.2,1) both,t-ink .35s calc(var(--d) + 1.05s) both}
+@keyframes t-asm{0%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.8)}18%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes t-ink{to{color:#151515;-webkit-text-stroke-color:transparent}}
+/* scale: il riquadro di selezione con le maniglie, la parola cresce */
+.vt .box{position:absolute;inset:.04em -.08em .02em;border:1.5px solid var(--orange);opacity:0;pointer-events:none}
+.vt .box i{position:absolute;width:9px;height:9px;margin:-5px;background:#fff;border:1.5px solid var(--orange)}
+.vt .box i:nth-child(1){left:0;top:0} .vt .box i:nth-child(2){left:100%;top:0} .vt .box i:nth-child(3){left:0;top:100%} .vt .box i:nth-child(4){left:100%;top:100%}
+.vt .box .lab{left:100%;bottom:100%;margin:0 0 8px 10px;font-size:13px}
+.vt .k-scale .rig{transform-origin:0 86%}
+.vt.on .k-scale .rig{animation:t-scale 1s var(--d) cubic-bezier(.3,1.25,.4,1) both}
+.vt.on .k-scale .box{animation:t-aid 1.35s var(--d) both}
+@keyframes t-scale{from{transform:scale(.4)}to{transform:none}}
+/* draw: sotto la parola la quota, come in un disegno su misura */
+.vt .dim{position:absolute;left:0;right:0;top:100%;margin-top:-.04em;height:11px;border-left:1.5px solid var(--orange);border-right:1.5px solid var(--orange);opacity:0}
+.vt .dim::before{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;margin-top:-.75px;background:var(--orange);transform-origin:0 50%}
+.vt .dim .lab{left:50%;top:100%;transform:translateX(-50%);margin-top:5px}
+.vt.on .k-draw .dim{animation:t-aid 1.5s var(--d) both} .vt.on .k-draw .dim::before{animation:t-dim .7s var(--d) cubic-bezier(.3,0,.2,1) both}
+@keyframes t-dim{from{transform:scaleX(0)}to{transform:none}}
+/* joint: ruota attorno a un giunto, come il segmento di un braccio */
+.vt .k-joint .rig{transform-origin:-.02em 80%}
+.vt .joint{position:absolute;left:-.02em;top:80%;width:.17em;height:.17em;margin:-.085em;border-radius:50%;background:#fff;border:.045em solid var(--orange);box-sizing:border-box;opacity:0}
+.vt.on .k-joint .rig{animation:t-swing 1.05s var(--d) cubic-bezier(.3,1.45,.4,1) both} .vt.on .k-joint .joint{animation:t-aid 1.4s var(--d) both}
+@keyframes t-swing{from{transform:rotate(-17deg)}to{transform:none}}
+/* click: un cursore arriva e clicca, la parola si riempie in quell'istante */
+.vt .cursor{position:absolute;left:74%;top:62%;width:.44em;height:.44em;overflow:visible;opacity:0}
+.vt .cursor path{fill:#151515;stroke:#fff;stroke-width:1.6;stroke-linejoin:round}
+.vt .ring{position:absolute;left:74%;top:62%;width:.3em;height:.3em;margin:-.15em;border:2px solid var(--orange);border-radius:50%;opacity:0}
+.vt.on .k-click .fill{animation:t-fill .09s calc(var(--d) + .78s) both}
+.vt.on .k-click .cursor{animation:t-cursor 1.7s var(--d) both} .vt.on .k-click .ring{animation:t-ring .65s calc(var(--d) + .78s) ease-out forwards}
+@keyframes t-cursor{0%{opacity:0;transform:translate(1.3em,1em)}18%{opacity:1}42%{transform:none}46%{transform:scale(.8)}54%{transform:none}84%{opacity:1;transform:none}100%{opacity:0;transform:translate(.25em,.3em)}}
+@keyframes t-ring{from{opacity:.9;transform:scale(.2)}to{opacity:0;transform:scale(5.5)}}
+.intro-cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;font:600 12px/1 var(--font);letter-spacing:.18em;text-transform:uppercase;color:#4a463f}
+.intro-cue > *{opacity:0;transition:opacity .5s 3.3s} .intro.on .intro-cue > *{opacity:1}      /* l'invito compare dopo il titolo; a toglierlo scorrendo pensa intro.js, senza ritardi */
+.cue-line{display:block;width:1.5px;height:38px;background:#151515;transform-origin:50% 0;animation:cue 1.9s cubic-bezier(.6,0,.3,1) infinite}
+.intro-cue.wait .cue-line{height:1.5px;width:38px;transform-origin:0 50%;animation:cuewait 1.2s ease-in-out infinite alternate}
+@keyframes cue{0%{transform:scaleY(0)}45%{transform:scaleY(1)}100%{transform:scaleY(1) translateY(40px);opacity:0}}
+@keyframes cuewait{from{transform:scaleX(.15)}to{transform:scaleX(1)}}
+.intro-clouds{position:absolute;inset:0}
+.cloud{position:absolute;top:0;will-change:transform}
+.cloud .float{animation:float 7s ease-in-out infinite alternate}
+.cloud img{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 5px rgba(60,50,40,.22))}
+.cloud.far{z-index:1} .cloud.far img{filter:drop-shadow(0 3px 3px rgba(60,50,40,.14)) saturate(.8) brightness(1.04)}
+.cloud.mid{z-index:2} .cloud.mid2{z-index:3}
+.cloud.near{z-index:4} .cloud.near img{filter:drop-shadow(0 12px 10px rgba(60,50,40,.26))}
+@keyframes float{from{transform:translate3d(-5px,3px,0) rotate(-.35deg)}to{transform:translate3d(5px,-3px,0) rotate(.35deg)}}
+/* finché si sta scendendo, didascalie e indicatori del diorama restano nascosti; la scena compare appena è pronta */
+.dots,#tags{transition:opacity .45s}
+body.arriving .caption,body.arriving .corner,body.arriving .dots,body.arriving #tags{opacity:0;pointer-events:none}
+#scene{opacity:0;transition:opacity .7s} body.ready #scene{opacity:1}
+@media (prefers-reduced-motion:reduce){.vt .u *{animation:none !important}.vt .fill,.vt .k-build .l{opacity:1}.vt .k-build .l{color:inherit;-webkit-text-stroke:0}.cloud .float,.cue-line{animation:none}}
+@media (max-width:760px){.intro-title{font-size:clamp(38px,12.5vw,64px);width:88vw} .vt .box .lab{left:auto;right:0;margin-left:0}}       /* su telefono una parola può occupare tutta la riga: la percentuale sta sopra l'angolo, non oltre il bordo */
